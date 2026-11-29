@@ -457,6 +457,9 @@
     .day-cell{ padding:4px 2px; min-height:42px; }
     .day-tag{ padding-inline:2px; }
   }
+
+  .portada-grid .books-entry{ grid-column:1 / -1; text-decoration:none; }
+  .portada-grid .books-entry:focus-visible{ outline:2px solid var(--accent-dark); outline-offset:2px; }
 </style>
 </head>
 <body>
@@ -487,6 +490,7 @@
       <div class="portada-grid">
         <button class="portada-btn primary" onclick="goTo('calendario')"><span>Calendario<small>Tareas y eventos</small></span><span aria-hidden="true">→</span></button>
         <button class="portada-btn secondary" onclick="goTo('notas')"><span>Notas<small>Escribe y dibuja</small></span><span aria-hidden="true">→</span></button>
+        <a class="portada-btn secondary books-entry" href="./prueba-cuentas.html?vista=libros"><span>Libros<small>Busca y guarda tus lecturas</small></span><span aria-hidden="true">→</span></a>
       </div>
     </div>
   </div>
