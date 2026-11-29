@@ -1,20 +1,132 @@
-#app #screen-portada{
-  background:radial-gradient(ellipse at top, #f8dce9, transparent 70%), #fff5f8;
+html:has(#screen-portada.active),
+#screen-portada {
+  background: var(--bg);
 }
-#app #screen-portada .portada-inner{
-  width:min(100%, 580px); border:1px solid #ead6e0; border-radius:26px;
-  background:#fff radial-gradient(#e9cfdd 1px, transparent 1px) 0 0 / 18px 18px;
-  box-shadow:0 20px 54px rgba(76,36,57,.12);
+
+#app:has(> #screen-portada.active) {
+  box-shadow: none;
 }
-#app #screen-portada .portada-title{color:#34222b}
-#app #screen-portada :is(.portada-eyebrow,.portada-sub){color:#735563}
-#app #screen-portada .years{color:#a82e61}
-#app #screen-portada .portada-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-#app #screen-portada .books-entry{grid-column:auto}
-#app #screen-portada .portada-btn{
-  justify-content:center;text-decoration:none;
-  min-height:66px;padding:10px;border:1px solid #ead6e0;border-radius:15px;
-  background:#fff5f8;color:#84204a;box-shadow:0 4px 0 #ead6e0;
+
+#screen-portada {
+  align-items: center;
+  justify-content: safe center;
+  overflow: auto;
+  padding: calc(76px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
 }
-#app #screen-portada .portada-btn:first-child{background:#a82e61;color:#fff;border-color:#a82e61}
-@media(max-width:400px){#app #screen-portada .portada-grid{grid-template-columns:1fr}}
+
+#screen-portada .portada-inner {
+  flex: none;
+  width: min(100%, 580px);
+  padding: clamp(20px, 6vw, 58px) clamp(14px, 6vw, 58px);
+  border-radius: 26px;
+  background: var(--card);
+  color: var(--accent);
+  text-align: center;
+}
+
+#screen-portada :is(.portada-eyebrow, .portada-title) {
+  color: inherit;
+}
+
+#screen-portada .portada-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(6px, 2vw, 14px);
+  margin-top: clamp(22px, 5vw, 38px);
+}
+
+#screen-portada .portada-btn {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 48px;
+  padding: 10px 3px;
+  border: 0;
+  border-radius: 13px;
+  background: var(--accent);
+  color: var(--card);
+  font: 800 clamp(12px, 3.5vw, 16px) var(--font-body);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+#screen-portada .portada-btn:active {
+  transform: scale(.97);
+}
+
+#screen-portada :is(.portada-btn, .home-action summary, .home-panel button):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.home-tools {
+  position: absolute;
+  z-index: 3;
+  inset-block-start: calc(16px + env(safe-area-inset-top));
+  inset-inline-end: max(16px, env(safe-area-inset-right));
+  display: flex;
+  gap: 8px;
+  color: var(--accent);
+}
+
+.home-action summary {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  background: var(--card);
+  cursor: pointer;
+  list-style: none;
+}
+
+.home-action summary::-webkit-details-marker { display: none; }
+
+.home-action[open] summary {
+  background: var(--accent);
+  color: var(--card);
+}
+
+.home-action svg {
+  width: 23px;
+  height: 23px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.home-action svg [data-icon-state] { display: none; }
+.home-action[data-state="saved"] svg [data-icon-state="saved"],
+.home-action[data-state="saving"] svg [data-icon-state="saving"],
+.home-action[data-state="failed"] svg [data-icon-state="failed"] { display: inline; }
+
+.home-panel {
+  position: absolute;
+  inset-block-start: calc(100% + 8px);
+  inset-inline-end: 0;
+  width: min(264px, calc(100vw - 32px));
+  padding: 14px;
+  border: 1px solid var(--accent);
+  border-radius: 15px;
+  background: var(--card);
+  font-size: 14px;
+  text-align: start;
+}
+
+.home-panel p { margin: 0; overflow-wrap: anywhere; }
+.home-panel p:empty { display: none; }
+.home-panel #signOutError:not(:empty) { margin-top: 8px; }
+.home-panel button { margin-top: 10px; }
+.home-panel button[hidden] { display: none; }
+
+.home-status-announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

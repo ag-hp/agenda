@@ -1,5 +1,5 @@
 const prefix = 'agenda-shell-';
-const version = prefix + 'v4';
+const version = prefix + 'v5';
 const shell = ['./', './index.html', './portada.css', './manifest.webmanifest', './icons/agenda-192.png', './icons/agenda-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', event => {

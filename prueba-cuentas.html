@@ -86,12 +86,6 @@
   .tool-btn.on{ color:#fff; background:var(--accent); border-color:var(--accent); }
 
   /* ---------- PORTADA ---------- */
-  #screen-portada{
-    background: radial-gradient(120% 70% at 50% -10%, var(--bg-2) 0%, var(--bg) 60%);
-    justify-content:center; align-items:center; position:relative;
-    padding-top:calc(env(safe-area-inset-top) + 20px);
-  }
-  .portada-inner{ text-align:center; padding:0 30px; width:100%; position:relative; z-index:2; }
   .portada-eyebrow{
     font-family:var(--font-body); letter-spacing:.28em; text-transform:uppercase;
     font-size:11.5px; color:var(--ink-soft); margin-bottom:10px; font-weight:800;
@@ -103,17 +97,6 @@
   .portada-title .years{
     display:block; color:var(--accent); font-size:.56em; margin-top:6px; font-weight:700;
   }
-  .portada-grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px; max-width:380px; margin:0 auto; }
-  .portada-btn{
-    font-family:var(--font-body); font-weight:800; font-size:15px;
-    border:none; border-radius:var(--r-pill); padding:20px 10px; cursor:pointer;
-    display:flex; flex-direction:column; align-items:center; gap:8px;
-    transition: transform .15s ease;
-  }
-  .portada-btn:active{ transform:scale(.95); }
-  .portada-btn.primary{ background:var(--accent); color:#fff; box-shadow:0 10px 24px rgba(168,46,97,.35); }
-  .portada-btn.secondary{ background:#fff; color:var(--ink); border:1.5px solid var(--border); }
-
   /* ---------- CALENDARIO ---------- */
   #screen-calendario{
     background: radial-gradient(120% 70% at 50% -10%, var(--bg-2) 0%, var(--bg) 60%);
@@ -372,23 +355,6 @@
 
 
   html{ background:#ECD8E2; }
-  #screen-portada{ padding:24px 16px; overflow:auto; justify-content:safe center; }
-  .portada-inner{
-    width:min(100%, 580px); padding:clamp(24px, 6vw, 58px);
-    border:1px solid var(--border); border-radius:26px;
-    background-color:var(--card);
-    background-image:radial-gradient(#E9CFDD 1px, transparent 1px);
-    background-size:18px 18px;
-    box-shadow:0 20px 54px rgba(76,36,57,.12);
-  }
-  .portada-title, .portada-eyebrow{ background:var(--card); width:fit-content; margin-inline:auto; }
-  .portada-grid{ margin-top:clamp(22px, 5vw, 38px); max-width:none; }
-  .portada-btn{
-    flex-direction:row; justify-content:space-between; align-items:center;
-    border-radius:15px; padding:13px 14px; text-align:left; min-width:0;
-  }
-  .portada-btn small{ display:block; margin-top:3px; font-size:12px; font-weight:600; }
-  .portada-btn.primary{ box-shadow:0 6px 16px rgba(168,46,97,.18); }
   .cal-card, .note-card{ border:1px solid var(--border); }
   .day-cell:not(:disabled):hover{ box-shadow:inset 0 0 0 1px var(--accent); }
   .day-cell.day-off{ background:var(--accent-tint); }
@@ -435,7 +401,6 @@
     outline:2px solid var(--accent-dark); outline-offset:2px;
   }
   @media (max-width:390px){
-    .portada-grid{ grid-template-columns:1fr; gap:9px; }
     .cal-controls{ gap:6px; }
     .cal-picker{ padding-inline:11px; }
   }
@@ -458,20 +423,12 @@
     .day-tag{ padding-inline:2px; }
   }
 
-  .portada-grid .books-entry{ grid-column:1 / -1; text-decoration:none; }
-  .portada-grid .books-entry:focus-visible{ outline:2px solid var(--accent-dark); outline-offset:2px; }
 
   #screen-acceso{
     align-items:center; justify-content:safe center; overflow:auto;
     padding:calc(18px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));
   }
   .access-card{ flex:none; }
-  .profile-bar{
-    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;
-    margin-top:24px; padding-top:14px; border-top:1px solid var(--border);
-    font-size:14px; font-weight:800; color:var(--ink-soft);
-  }
-  #endProfile{ min-height:44px; }
   .admin-access summary{ width:fit-content; margin-inline:auto; padding:7px 0; cursor:pointer; font-weight:800; }
   .day-cell.selected:not(.today) .day-num{ background:var(--accent); color:#fff; }
   #screen-calendario {
@@ -681,6 +638,7 @@
   }
 
 </style>
+<link rel="stylesheet" href="./portada.css">
 </head>
 <body>
 <svg class="icon-defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -708,15 +666,44 @@
 
   <!-- PORTADA -->
   <div class="screen" id="screen-portada">
+    <div class="home-tools" role="group" aria-label="Guardado y cuenta">
+      <details class="home-action" id="syncControl" name="home-tools" data-state="idle">
+        <summary id="syncSummary" aria-label="Estado de guardado" title="Estado de guardado">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M7 18.5a4.5 4.5 0 1 1 .64-8.95 5.7 5.7 0 0 1 10.96 2.02A3.5 3.5 0 0 1 18 18.5H7Z"/>
+            <path data-icon-state="saved" d="m10 14 1.5 1.5L14.5 12"/>
+            <path data-icon-state="saving" d="M10 14h4"/>
+            <path data-icon-state="failed" d="M12 12v2m0 2h.01"/>
+          </svg>
+        </summary>
+        <div class="home-panel">
+          <p id="accountSaveStatus"></p>
+          <button type="button" id="retryAccountSave" class="round-btn" hidden>Reintentar guardado</button>
+        </div>
+      </details>
+      <details class="home-action" id="profileControl" name="home-tools">
+        <summary aria-label="Mi cuenta" title="Mi cuenta">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="8" r="3.25"/>
+            <path d="M5 19v-1.25A4.75 4.75 0 0 1 9.75 13h4.5A4.75 4.75 0 0 1 19 17.75V19"/>
+          </svg>
+        </summary>
+        <div class="home-panel">
+          <p id="activeProfile"></p>
+          <button type="button" class="round-btn" id="endProfile">Cerrar sesión</button>
+          <p id="signOutError" role="alert"></p>
+        </div>
+      </details>
+      <span class="home-status-announcement" id="syncAnnouncement" role="status"></span>
+    </div>
     <div class="portada-inner">
       <div class="portada-eyebrow">Cuaderno personal</div>
       <h1 class="portada-title" tabindex="-1">Agenda<span class="years">2026 · 2027</span></h1>
       <div class="portada-grid">
-        <button class="portada-btn primary" onclick="goTo('calendario')"><span>Calendario<small>Tareas y eventos</small></span><span aria-hidden="true">→</span></button>
-        <button class="portada-btn secondary" onclick="goTo('notas')"><span>Notas<small>Escribe y dibuja</small></span><span aria-hidden="true">→</span></button>
-        <button class="portada-btn secondary books-entry" type="button" onclick="goTo('libros')"><span>Libros<small>Busca y guarda tus lecturas</small></span><span aria-hidden="true">→</span></button>
+        <button type="button" class="portada-btn" onclick="goTo('calendario')">Calendario</button>
+        <button type="button" class="portada-btn" onclick="goTo('notas')">Notas</button>
+        <button type="button" class="portada-btn" onclick="goTo('libros')">Libros</button>
       </div>
-      <div class="profile-bar"><span id="activeProfile"></span><button type="button" class="round-btn light" id="endProfile">Cerrar sesión</button></div>
     </div>
   </div>
 
@@ -2385,14 +2372,29 @@ window.addEventListener('resize', () => {
     }
     #accountStatus:empty { display:none; }
     #accountSubmit:disabled { opacity:.55; }
-    #accountStatus, #accountSaveStatus { font-size:14px; overflow-wrap:anywhere; }
-    #accountSaveStatus { margin:4px 0; }
-    #retryAccountSave[hidden] { display:none; }
+    #accountStatus { font-size:14px; overflow-wrap:anywhere; }
   `;
   document.head.append(style);
 
   const signOut = element('endProfile');
-  element('activeProfile').insertAdjacentHTML('afterend', '<p id="accountSaveStatus" role="status"></p><button type="button" id="retryAccountSave" class="round-btn light" hidden>Reintentar guardado</button>');
+  const signOutError = element('signOutError');
+  const syncControl = element('syncControl');
+  const syncSummary = element('syncSummary');
+  const homeMenus = [syncControl, element('profileControl')];
+
+  function closeHomeMenus() {
+    for (const menu of homeMenus) menu.open = false;
+  }
+  document.addEventListener('click', event => {
+    if (!event.target.closest('.home-tools')) closeHomeMenus();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    const openMenu = homeMenus.find(menu => menu.open);
+    if (!openMenu) return;
+    closeHomeMenus();
+    openMenu.querySelector('summary').focus();
+  });
   const form = element('accountForm');
   const email = element('accountEmail');
   const password = element('accountPassword');
@@ -2445,7 +2447,11 @@ window.addEventListener('resize', () => {
   let flushing;
 
   const navigate = goTo;
-  goTo = name => { if (owner || name === 'acceso') navigate(name); };
+  goTo = name => {
+    if (!owner && name !== 'acceso') return;
+    if (name !== 'portada') closeHomeMenus();
+    navigate(name);
+  };
   window.searchBooksOnWeb = async (query, filters, signal) => {
     if (!owner || !client) return [];
     const { data, error } = await client.auth.getSession();
@@ -2471,18 +2477,30 @@ window.addEventListener('resize', () => {
     renderCalendar();
     renderNotasGrid();
   }
-  function status(text, failed = false) {
+  function status(state) {
+    const text = {
+      idle: '',
+      saving: 'Guardando cambios…',
+      saved: 'Cambios guardados',
+      failed: 'Hay cambios pendientes de guardar.',
+    }[state];
+    const label = text || 'Estado de guardado';
+    syncControl.dataset.state = state;
+    syncSummary.title = label;
+    syncSummary.setAttribute('aria-label', label);
     element('accountSaveStatus').textContent = text;
-    retry.hidden = !failed;
+    element('syncAnnouncement').textContent = text;
+    retry.hidden = state !== 'failed';
     element('bookSyncStatus').textContent = text;
-    element('retryBooksSave').hidden = !failed;
+    element('retryBooksSave').hidden = retry.hidden;
   }
   function leave() {
     revision++;
     owner = undefined;
     pending = {};
     setData();
-    status('');
+    status('idle');
+    signOutError.textContent = '';
     element('activeProfile').textContent = '';
     goTo('acceso');
   }
@@ -2502,7 +2520,7 @@ window.addEventListener('resize', () => {
     flushing = (async () => {
       while (Object.keys(pending).length && revision === attempt) {
         const [collection, payload] = Object.entries(pending)[0];
-        status('Guardando cambios…');
+        status('saving');
         try {
           const result = await client.from('agenda_data').upsert(
             { user_id: userId, collection, payload }, { onConflict: 'user_id,collection' }
@@ -2512,12 +2530,12 @@ window.addEventListener('resize', () => {
           if (pending[collection] === payload) delete pending[collection];
           persistPending();
         } catch {
-          if (revision === attempt) status('Hay cambios pendientes de guardar.', true);
+          if (revision === attempt) status('failed');
           return false;
         }
       }
       if (revision !== attempt) return false;
-      status('Cambios guardados');
+      status('saved');
       return true;
     })().finally(() => {
       flushing = undefined;
@@ -2557,7 +2575,8 @@ window.addEventListener('resize', () => {
     const screen = openBooks ? 'libros' : 'portada';
     goTo(screen);
     document.querySelector('#screen-' + screen + ' h1').focus();
-    void flush();
+    if (Object.keys(pending).length) void flush();
+    else status('saved');
   }
   function selectMode(next) {
     mode = next;
@@ -2630,14 +2649,22 @@ window.addEventListener('resize', () => {
   };
   signOut.onclick = async () => {
     signOut.disabled = true;
+    signOutError.textContent = '';
     try {
-      if (!await flush()) return;
+      if (!await flush()) {
+        element('profileControl').open = false;
+        syncControl.open = true;
+        syncSummary.focus();
+        return;
+      }
       const { error } = await client.auth.signOut({ scope: 'local' });
-      if (error) { status('No se pudo cerrar la sesión. Inténtalo de nuevo.'); return; }
+      if (error) throw error;
       leave();
       form.reset();
       selectMode('login');
       element('accessTitle').focus();
+    } catch {
+      signOutError.textContent = 'No se pudo cerrar la sesión. Inténtalo de nuevo.';
     } finally { signOut.disabled = false; }
   };
   leave();
