@@ -2,7 +2,7 @@
 const prefix = 'agenda-shell-';
 const version = prefix + 'dev'; // Replaced with the commit when publishing.
 const shell = [
-  './', './manifest.webmanifest', './icons/icon-192.png', './icons/apple-touch-icon.png',
+  './', './manifest.webmanifest', './icons/conejito-192.png', './icons/apple-touch-icon.png',
   ...['app', 'calendar', 'notes', 'drawing', 'books'].map(name => './css/' + name + '.css'),
   ...['sync', 'core', 'calendar', 'google-calendar', 'drawing', 'notes', 'books-data', 'books', 'home', 'account', 'install', 'start'].map(name => './js/' + name + '.js'),
 ];
