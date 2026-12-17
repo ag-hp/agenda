@@ -21,7 +21,21 @@ function savePaperDefaults(){
   document.getElementById('paperPreferenceStatus').textContent = 'Preferencias guardadas en este dispositivo.';
 }
 
-function applyPaperFormat(){
+// Sheets wider than the screen are shown smaller. What is saved keeps the size of the sheet.
+let sheetScale = 1;
+function fitSheet(){
+  const sheet = document.getElementById('canvasWrap');
+  const workspace = document.getElementById('noteWorkspace'), style = getComputedStyle(workspace);
+  const room = workspace.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+  sheetScale = Math.max(.3, Math.min(1, room / sheet.offsetWidth)) || 1;
+  const small = sheetScale < 1;
+  sheet.style.transform = small ? 'scale(' + sheetScale + ')' : '';
+  // The room a shrunken sheet leaves free is not scrolled.
+  sheet.style.marginRight = small ? sheet.offsetWidth * (sheetScale - 1) + 'px' : '';
+  sheet.style.marginBottom = small ? sheet.offsetHeight * (sheetScale - 1) + 'px' : '';
+}
+function applyPaperFormat(){ sizeSheet(); fitSheet(); }
+function sizeSheet(){
   const sheet = document.getElementById('canvasWrap');
   const landscape = currentNote.orientation === 'landscape';
   if(currentNote.paperSize === 'continuous'){
@@ -45,15 +59,16 @@ function layoutDrawingCanvas(){
   const sheet = document.getElementById('canvasWrap');
   const workspace = document.getElementById('noteWorkspace');
   const continuous = currentNote.paperSize === 'continuous';
-  const visibleTop = Math.max(0, workspace.scrollTop - sheet.offsetTop);
-  if(continuous && visibleTop + workspace.clientHeight + 180 > currentNote.continuousHeight){
-    const needed = visibleTop + workspace.clientHeight + 180;
+  const visibleTop = Math.max(0, workspace.scrollTop - sheet.offsetTop) / sheetScale, visibleHeight = Math.ceil(workspace.clientHeight / sheetScale);
+  if(continuous && visibleTop + visibleHeight + 180 > currentNote.continuousHeight){
+    const needed = visibleTop + visibleHeight + 180;
     currentNote.continuousHeight = Math.ceil(needed / CONTINUOUS_PAGE_HEIGHT) * CONTINUOUS_PAGE_HEIGHT;
     sheet.style.height = currentNote.continuousHeight + 'px';
+    fitSheet();
   }
   const top = continuous ? visibleTop : 0;
   const width = sheet.clientWidth;
-  const height = continuous ? Math.min(sheet.clientHeight - top, workspace.clientHeight) : sheet.clientHeight;
+  const height = continuous ? Math.min(sheet.clientHeight - top, visibleHeight) : sheet.clientHeight;
   if(canvas.width !== width * 2) canvas.width = width * 2;
   if(canvas.height !== height * 2) canvas.height = height * 2;
   canvas.style.width = width + 'px';
@@ -194,13 +209,13 @@ function setupCanvas(){
   canvas.onpointerleave = ()=>{ if(currentTool !== 'select') drawing = false; };
   canvas.onclick = e=>{
     const wrap = document.getElementById('canvasWrap').getBoundingClientRect();
-    const x = e.clientX - wrap.left, y = e.clientY - wrap.top;
+    const x = (e.clientX - wrap.left) / sheetScale, y = (e.clientY - wrap.top) / sheetScale;
     if(currentTool === 'text'){ pushUndoSnapshot(); addTextBox(x,y,''); }
     else if(currentTool === 'posittab'){ addSticky('tab', x, y); }
     else if(currentTool === 'positsquare'){ addSticky('square', x, y); }
   };
 }
-function getPos(e){ const r = document.getElementById('canvasWrap').getBoundingClientRect(); return {x: e.clientX - r.left, y: e.clientY - r.top}; }
+function getPos(e){ const r = document.getElementById('canvasWrap').getBoundingClientRect(); return {x: (e.clientX - r.left) / sheetScale, y: (e.clientY - r.top) / sheetScale}; }
 
 function drawStroke(s, dx, dy){
   ctx.save();
@@ -596,8 +611,8 @@ function renderSticky(rec){
   el.onpointermove = ev=>{
     if(!dragging) return;
     if(!moved){ pushUndoSnapshot(); moved = true; }
-    rec.x = origX + (ev.clientX - startX);
-    rec.y = origY + (ev.clientY - startY);
+    rec.x = origX + (ev.clientX - startX) / sheetScale;
+    rec.y = origY + (ev.clientY - startY) / sheetScale;
     el.style.left = rec.x+'px'; el.style.top = rec.y+'px';
   };
   el.onpointerup = ()=>{ dragging = false; el.classList.remove('dragging'); };
@@ -616,8 +631,8 @@ function renderSticky(rec){
   };
   resizeHandle.onpointermove = ev=>{
     if(!resizing) return;
-    rec.w = Math.max(minW, rOrigW + (ev.clientX - rStartX));
-    rec.h = Math.max(minH, rOrigH + (ev.clientY - rStartY));
+    rec.w = Math.max(minW, rOrigW + (ev.clientX - rStartX) / sheetScale);
+    rec.h = Math.max(minH, rOrigH + (ev.clientY - rStartY) / sheetScale);
     el.style.width = rec.w+'px'; el.style.height = rec.h+'px';
   };
   resizeHandle.onpointerup = ()=>{ resizing = false; };
@@ -819,6 +834,7 @@ function changeToolbarDock(dock){
   }
   toolbarPrefs = next;
   applyToolbarDock();
+  fitSheet();
   layoutDrawingCanvas();
   redrawStrokes();
 }
@@ -1033,6 +1049,7 @@ window.addEventListener('resize', ()=>{
   if(!isDrawing()) return;
   commitIfFloating();
   applyToolbarDock();
+  fitSheet();
   setupCanvas();
   redrawStrokes();
 });

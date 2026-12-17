@@ -321,12 +321,18 @@
   };
 
   /* ---------- backups ---------- */
-  $('#exportData').onclick = () => {
+  $('#exportData').onclick = async () => {
     emit('leave', currentScreen);
     const content = JSON.stringify({app:'agenda', version:1, date:new Date().toISOString(), ...currentData()}, withoutElements);
+    const name = 'agenda-' + new Date().toISOString().slice(0, 10) + '.json', file = new File([content], name, {type:'application/json'});
+    // A home screen shortcut on iPhone has no downloads: the copy is saved from the share sheet.
+    if(navigator.standalone && navigator.canShare?.({files:[file]})){
+      try { await navigator.share({files:[file]}); return; }
+      catch(error) { if(error.name === 'AbortError') return; }
+    }
     const link = make('a');
-    link.href = URL.createObjectURL(new Blob([content], {type:'application/json'}));
-    link.download = 'agenda-' + new Date().toISOString().slice(0, 10) + '.json';
+    link.href = URL.createObjectURL(file);
+    link.download = name;
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   };

@@ -1,6 +1,6 @@
-#screen-calendario.active{ display:flex; flex-direction:column; padding:calc(26px + env(safe-area-inset-top)) clamp(14px, 3vw, 40px) 24px; }
+#screen-calendario.active{ display:flex; flex-direction:column; padding:calc(26px + var(--sat)) clamp(14px, 3vw, 40px) calc(24px + var(--sab)); }
 .cal-head{ position:relative; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:16px; }
-#calendarTitle{ display:flex; align-items:center; gap:8px; padding:0; border:0; background:none; font:inherit; color:inherit; }
+#calendarTitle{ min-height:40px; display:flex; align-items:center; gap:8px; padding:0; border:0; background:none; font:inherit; color:inherit; }
 .cal-nav{ display:flex; align-items:center; gap:4px; }
 #monthPicker{ position:absolute; z-index:10; top:100%; left:0; width:min(330px, 100%); padding:16px; border-radius:20px; background:#fff; box-shadow:0 16px 50px #7d164638; }
 #monthPicker label{ display:flex; align-items:center; gap:10px; font-weight:700; }
@@ -60,11 +60,22 @@
 @media (max-width:900px){
   #screen-calendario.active{ display:block; overflow:auto; }
   .cal-body{ display:block; }
-  .days-grid{ grid-auto-rows:minmax(58px, auto); }
+  .days-grid{ grid-auto-rows:minmax(clamp(58px, 8.5vh, 104px), auto); }
   .day-panel{ margin-top:18px; overflow:visible; }
   .day-panel > .btn{ position:static; }
 }
+@media (min-width:901px) and (max-height:520px){
+  #screen-calendario.active{ padding-block:calc(12px + var(--sat)) calc(12px + var(--sab)); }
+  .cal-head{ margin-bottom:8px; } .cal-body{ gap:16px; } .day-panel{ padding:14px; }
+  .day-cell{ padding:3px 6px; } .day-tags{ display:flex; gap:3px; } .day-tag{ flex:none; width:8px; height:8px; padding:0; border-radius:50%; font-size:0; } .day-more{ display:none; }
+}
+@media (min-width:1600px) and (min-height:800px){
+  .cal-body{ grid-template-columns:minmax(0, 1fr) 420px; gap:36px; }
+  .day-cell{ padding:11px; } .day-num{ font-size:18px; } .day-tag{ padding:3px 9px; font-size:14px; line-height:20px; } .weekdays{ font-size:16px; }
+}
 @media (max-width:600px){
+  .cal-head h1{ font-size:clamp(18px, 5.1vw, 26px); } #calendarTitle{ gap:2px; text-align:left; white-space:nowrap; } .cal-head{ flex-wrap:nowrap; gap:2px; } .cal-nav{ gap:0; }
+  .cal-nav .icon-btn{ width:clamp(34px, 10.5vw, 42px); } .cal-nav .btn{ padding-inline:12px; }
   .days-grid{ gap:3px; }
   .day-cell{ padding:4px 3px; border-radius:11px; align-items:center; }
   .day-cell.today .day-num{ align-self:center; }
@@ -74,3 +85,4 @@
   .day-tag.kind-pink{ background:#F285AC; } .day-tag.kind-salud{ background:#F08F86; } .day-tag.kind-green{ background:#C95FB0; }
   .day-more{ display:none; }
 }
+@media (max-width:350px){ #calendarTitle{ white-space:normal; } .cal-head h1{ font-size:20px; } }

@@ -31,6 +31,18 @@ Agenda personal en rosa para organizar los días, tomar notas y llevar una bibli
 - **Notas.** Carpetas, notas fijadas, búsqueda, vista de lista o galería, títulos y formato, listas de comprobación, tablas, fotos y dibujo a mano con notas adhesivas. Lo que eliminas queda en la papelera hasta que tú la vacíes.
 - **Libros.** Una estantería con libros en 3D que puedes girar, estrellas, estado de lectura, página por la que vas, comentarios y un objetivo anual. Busca en varios catálogos a la vez, pregunta a la IA con tus palabras o añade un libro a mano.
 
+Se adapta al móvil, a la tablet y al ordenador, en vertical y en horizontal.
+
+## Tenerla en la pantalla de inicio
+
+Pulsa **Crear acceso directo** al entrar o en **Cuenta**. La agenda se abre desde su icono, a pantalla completa y también sin conexión.
+
+- **Android.** Se instala con un toque desde Chrome, Edge o Samsung Internet. En otros navegadores, usa su menú y **Añadir a pantalla de inicio**.
+- **iPhone y iPad.** En Safari, toca **Compartir > Añadir a pantalla de inicio**. Apple no permite hacerlo con un botón. El acceso directo guarda sus datos aparte de Safari, así que entra con una cuenta para verlos en los dos sitios.
+- **Ordenador.** Se instala desde Chrome o Edge, o con **Archivo > Añadir al Dock** en Safari.
+
+## Sincronización
+
 Con una cuenta, los datos se sincronizan entre dispositivos. Sin cuenta, se guardan solo en el navegador. En **Cuenta** puedes descargar una copia de todo e importarla en otro sitio.
 
 ## Cómo se protegen los datos
@@ -66,7 +78,7 @@ node --test
 | --- | --- |
 | `index.html` | Estructura e iconos |
 | `css/` | Un archivo por pantalla; los colores están al principio de `app.css` |
-| `js/` | `sync` (sincronización sin pérdidas), `core` (utilidades y navegación), `calendar`, `google-calendar`, `notes`, `drawing`, `books`, `home` y `account` |
+| `js/` | `sync` (sincronización sin pérdidas), `core` (utilidades y navegación), `calendar`, `google-calendar`, `notes`, `drawing`, `books`, `home`, `account` e `install` (acceso directo y teclado del móvil) |
 | `supabase/` | Función de búsqueda de libros con IA y su migración |
 
 `local.html`, `prueba-cuentas.html` y `portada.html` solo redirigen, para que sigan funcionando los enlaces antiguos.

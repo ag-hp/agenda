@@ -7,7 +7,7 @@
 #screen-notas.no-folders{ grid-template-columns:minmax(250px, 310px) minmax(0, 1fr); } .no-folders .n-folders{ display:none; }
 #screen-notas :is(h1, h2, h3){ font-family:inherit; color:inherit; letter-spacing:-.01em; }
 .n-folders, .n-list, .n-editor{ display:flex; flex-direction:column; min-width:0; min-height:0; }
-.n-folders{ background:var(--n-side); padding:14px 10px 8px; border-right:1px solid var(--n-line); }
+.n-folders{ background:var(--n-side); padding:14px 10px calc(8px + var(--sab)); border-right:1px solid var(--n-line); }
 .n-list{ background:var(--n-bg); border-right:1px solid var(--n-line); }
 .n-editor{ position:relative; background:#FFFDFE; }
 #screen-notas .n-large{ font-size:24px; font-weight:700; padding:2px 10px 8px; }
@@ -42,7 +42,7 @@
 .note-folder{ display:flex; align-items:center; gap:4px; color:var(--n-sub); font-size:13px; } .note-folder .icon{ width:15px; height:15px; }
 .note-thumb{ width:46px; height:46px; flex:none; border-radius:7px; object-fit:cover; background:#fff; }
 .n-empty{ padding:60px 20px; text-align:center; color:var(--n-sub); font-size:17px; }
-.n-foot{ display:flex; align-items:center; justify-content:center; min-height:40px; border-top:1px solid var(--n-line); font-size:13px; color:var(--n-sub); } .n-foot .n-tool{ display:none; }
+.n-foot{ display:flex; align-items:center; justify-content:center; min-height:calc(40px + var(--sab)); padding-bottom:var(--sab); border-top:1px solid var(--n-line); font-size:13px; color:var(--n-sub); } .n-foot .n-tool{ display:none; }
 
 .gallery .note-group{ display:grid; grid-template-columns:repeat(auto-fill, minmax(112px, 1fr)); gap:14px 12px; padding:4px; }
 .gallery .note-row{ flex-direction:column; padding:0; gap:7px; background:none !important; }
@@ -93,6 +93,8 @@
   #screen-notas[data-pane="folders"] .n-folders{ display:flex; } #screen-notas[data-pane="folders"] .n-list{ display:none; }
   .n-list .n-back{ display:flex; } #toggleFolders{ display:none; }
 }
+@media (max-height:520px) and (min-width:760px){ #screen-notas .n-large{ font-size:20px; padding-bottom:4px; } #noteBody{ min-height:0; } }
+@media (min-width:1600px){ #screen-notas.active:not(.no-folders){ grid-template-columns:280px 380px minmax(0, 1fr); } .n-paper > *{ max-width:880px; } }
 @media (max-width:759px){
   #screen-notas.active{ display:block; background:var(--n-bg); }
   #screen-notas > *{ display:none; height:100%; border:0; background:var(--n-bg); }
@@ -105,10 +107,11 @@
   .folder-row{ min-height:46px; padding:8px 14px; border-radius:0; font-size:17px; font-weight:400 !important; background:none !important; } .folder-row + .folder-row{ border-top:1px solid var(--n-line); } .folder-row > .icon:last-child{ display:block; }
   #noteList{ padding:0 16px 10px; } #screen-notas #noteList h3{ font-size:20px; color:#1E1418; margin:16px 4px 8px; } .n-search{ margin:0 16px 6px; }
   .note-row{ border-radius:0; padding:11px 16px; } .list .note-row[aria-current="true"]{ background:none; } .note-text{ font-size:15px; } .note-text strong{ font-size:17px; }
-  .n-folders footer{ padding:8px 12px; } .n-foot{ position:relative; min-height:52px; } .n-foot .n-tool{ display:inline-flex; position:absolute; right:12px; } .n-foot .icon{ width:27px; height:27px; }
+  .n-folders footer{ padding:8px 12px; } .n-foot{ position:relative; min-height:52px; padding-bottom:0; } .n-foot .n-tool{ display:inline-flex; position:absolute; right:12px; } .n-foot .icon{ width:27px; height:27px; }
   .gallery .note-group{ grid-template-columns:repeat(auto-fill, minmax(96px, 1fr)); }
+  #noteBody :is(td, th){ padding:8px 6px; font-size:15px; hyphens:auto; -webkit-hyphens:auto; }
   /* The format tools sit at the bottom, like the toolbar above the iPhone keyboard. */
-  .n-editor .n-bar{ position:static; } .n-tools{ position:absolute; z-index:4; left:0; right:0; bottom:0; justify-content:space-around; padding:6px 8px calc(6px + env(safe-area-inset-bottom)); background:#FFF3F7; border-top:1px solid var(--n-line); }
-  .format-panel{ top:auto; bottom:calc(58px + env(safe-area-inset-bottom)); } .n-paper{ padding:0 20px 90px; } .table-tools{ bottom:0; }
+  .n-editor .n-bar{ position:static; } .n-tools{ position:absolute; z-index:4; left:0; right:0; bottom:0; justify-content:space-around; padding:6px 8px calc(6px + var(--sab)); background:#FFF3F7; border-top:1px solid var(--n-line); }
+  .format-panel{ top:auto; bottom:calc(58px + var(--sab)); } .n-paper{ padding:0 20px 90px; } .table-tools{ bottom:0; }
 }
 #noteBody:has(~ #noteDrawing:not([hidden])){ min-height:0; flex:none; }

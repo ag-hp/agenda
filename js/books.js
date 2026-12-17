@@ -34,19 +34,50 @@ function book3d(book){
   const sources = coverSources(book);
   const load = () => {
     const src = sources.shift();
-    if(!src) return;
+    if(!src) return void findCover(book).then(found => { if(found){ sources.push(found); load(); } });
     const image = make('img');
     image.alt = '';
     image.loading = 'lazy';
     image.draggable = false;
     image.referrerPolicy = 'no-referrer';
-    image.onload = () => { if(image.naturalWidth > 10) image.classList.add('ready'); else image.onerror(); };
+    image.onload = () => { 
+      if(image.naturalWidth <= 10) return image.onerror();
+      // The book takes the shape of its cover, so nothing is cut, and its edge colours the spine.
+      scene.style.setProperty('--ratio', Math.min(1.75, Math.max(1, image.naturalHeight / image.naturalWidth)));
+      scene.style.setProperty('--art', 'url(' + JSON.stringify(src) + ')');
+      scene.classList.add('has-cover');
+      image.classList.add('ready');
+    };
     image.onerror = () => { image.remove(); load(); };
     image.src = src;
     front.append(image);
   };
   load();
   return scene;
+}
+// A book saved without a cover looks for its own in the catalogues, one at a time.
+const foundCovers = new Map(Object.entries(loadData('foundCovers', {})));
+let coverQueue = Promise.resolve();
+function findCover(book){
+  const owned = ownedBook(book);
+  if(!owned || !book.author || book.author === 'Autoría desconocida') return Promise.resolve('');
+  const id = signature(book);
+  if(foundCovers.has(id)) return Promise.resolve(foundCovers.get(id));
+  return coverQueue = coverQueue.then(async () => {
+    if(foundCovers.has(id)) return foundCovers.get(id);
+    const query = {term:book.title + ' ' + book.author, filters:{}, page:1};
+    let found = '', failed = false;
+    for(const search of [searchApple, searchOpenLibrary]){
+      try {
+        const {books} = await search({...query, signal:AbortSignal.timeout(9000)});
+        found = books.filter(item => signature(item) === id).flatMap(coverSources)[0] ?? '';
+      } catch { failed = true; }
+      if(found) break;
+    }
+    if(found || !failed) foundCovers.set(id, found);
+    if(found) storeLocal('foundCovers', Object.fromEntries([...foundCovers].filter(([, url]) => url)));
+    return found;
+  });
 }
 // Drag the book in its page to turn it around.
 function makeTurnable(scene){
