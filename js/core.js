@@ -29,7 +29,7 @@ function iconButton(name, label, onclick, className = 'icon-btn'){
 function emit(name, detail){ document.dispatchEvent(new CustomEvent('agenda:' + name, {detail})); }
 function on(name, handler){ document.addEventListener('agenda:' + name, event => handler(event.detail)); }
 
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.1.1';
 
 /* ---------- storage ---------- */
 // mode: 'none' (login screen), 'local' (this browser) or 'account' (synchronized).
