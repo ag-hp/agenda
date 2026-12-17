@@ -3,430 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<link rel="manifest" href="./manifest.webmanifest">
-<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
-<meta name="theme-color" content="#FFF5F8">
+<meta name="description" content="Agenda personal con calendario, notas y biblioteca.">
+<meta name="theme-color" content="#FFE3EC">
 <title>Agenda 2026 · 2027</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/agenda-192.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
-<style>
-  :root{
-    --bg:#FFF5F8;
-    --bg-2:#F9E6EE;
-    --card:#FFFFFF;
-    --ink:#34222B;
-    --ink-soft:#735563;
-    --border:#EAD6E0;
-    --accent:#A82E61;
-    --accent-dark:#84204A;
-    --accent-tint:#FCE3ED;
-    --yellow:#FFC94D;
-    --red:#FF5B52;
-    --green:#34C77B;
-    --pink-tag-bg:#FCE0EB;
-    --pink-tag-text:#8D2852;
-    --green-tag-bg:#DCF6E7;
-    --green-tag-text:#236644;
-    --r-pill:999px;
-    --font-display:'Baloo 2', sans-serif;
-    --font-body:'Nunito', sans-serif;
-    color-scheme: light;
-  }
-  *{box-sizing:border-box; -webkit-tap-highlight-color: transparent;}
-  html,body{margin:0;padding:0;height:100%;overflow:hidden;font-family:var(--font-body);}
-  #app{
-    position:relative; width:100%; height:100vh; height:100dvh; max-width:900px; margin:0 auto;
-    background:var(--bg); overflow:hidden; box-shadow:0 0 60px rgba(76,36,57,.15);
-  }
-  .screen{
-    position:absolute; inset:0; display:flex; flex-direction:column;
-    opacity:0; pointer-events:none; transform:translateY(14px);
-    transition:opacity .32s ease, transform .32s ease;
-    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-  }
-  .screen:not(.active){ visibility:hidden; }
-  .screen.active{ opacity:1; pointer-events:auto; transform:translateY(0); }
-
-  /* ---------- shared buttons ---------- */
-  .btn-primary{
-    font-family:var(--font-body); font-weight:800; font-size:15px; color:#fff;
-    background:var(--accent); border:none; border-radius:var(--r-pill);
-    padding:16px 22px; cursor:pointer; box-shadow:0 10px 22px rgba(168,46,97,.35);
-    transition:transform .15s ease, background .15s ease;
-  }
-  .btn-primary:active{ transform:scale(.96); background:var(--accent-dark); }
-  .btn-secondary{
-    font-family:var(--font-body); font-weight:800; font-size:15px; color:var(--ink);
-    background:#fff; border:1.5px solid var(--border); border-radius:var(--r-pill);
-    padding:16px 22px; cursor:pointer; transition:transform .15s ease, background .15s ease;
-  }
-  .btn-secondary:active{ transform:scale(.96); background:var(--bg-2); }
-
-  .round-btn{
-    min-height:38px; padding:0 12px; border-radius:var(--r-pill); font:800 13px var(--font-body); color:#fff; border:none; cursor:pointer; flex-shrink:0;
-    display:flex; align-items:center; justify-content:center;
-    background:var(--accent); box-shadow:0 6px 16px rgba(168,46,97,.35);
-    transition:transform .15s ease;
-  }
-  .round-btn:active{ transform:scale(.9); }
-  .round-btn.light{ color:var(--ink); background:#fff; border:1.5px solid var(--border); box-shadow:none; }
-  .tool-btn{
-    min-height:34px; padding:0 9px; border-radius:var(--r-pill); font:800 12px var(--font-body); color:var(--ink); display:flex;align-items:center;justify-content:center;
-    border:1.5px solid var(--border); background:#fff; cursor:pointer;
-    transition:background .15s ease, transform .15s ease;
-  }
-  .icon-defs{ position:absolute; width:0; height:0; overflow:hidden; }
-  .tool-icon{
-    width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.75;
-    stroke-linecap:round; stroke-linejoin:round; pointer-events:none;
-  }
-  .editor-topbar .tool-btn, .editor-toolbar .tool-btn{ width:42px; min-height:44px; padding:0; flex-shrink:0; }
-  .type-opt .tool-icon{ display:block; margin:auto; width:24px; height:24px; }
-  .tool-btn:active{ transform:scale(.92); }
-  .tool-btn.on{ color:#fff; background:var(--accent); border-color:var(--accent); }
-
-  /* ---------- PORTADA ---------- */
-  .portada-eyebrow{
-    font-family:var(--font-body); letter-spacing:.28em; text-transform:uppercase;
-    font-size:11.5px; color:var(--ink-soft); margin-bottom:10px; font-weight:800;
-  }
-  .portada-title{
-    font-family:var(--font-display); color:var(--ink); font-weight:800;
-    font-size:clamp(44px, 10vw, 78px); line-height:1.02; margin:0;
-  }
-  .portada-title .years{
-    display:block; color:var(--accent); font-size:.56em; margin-top:6px; font-weight:700;
-  }
-  /* ---------- CALENDARIO ---------- */
-  #screen-calendario{
-    background: radial-gradient(120% 70% at 50% -10%, var(--bg-2) 0%, var(--bg) 60%);
-    padding: calc(env(safe-area-inset-top) + 18px) 18px 18px;
-  }
-  .cal-topbar{ display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
-  .cal-topbar-title{ color:var(--ink); font-family:var(--font-display); font-size:24px; font-weight:800; }
-  .cal-card{
-    background:var(--card); border-radius:28px; flex:1; min-height:0;
-    display:flex; flex-direction:column; padding:18px 16px 14px;
-    box-shadow:0 20px 46px rgba(76,36,57,.10); overflow:hidden;
-  }
-  .cal-controls{ display:flex; align-items:center; gap:10px; margin-bottom:14px; flex-wrap:wrap; }
-  .cal-picker{
-    min-height:42px; padding:9px 15px; border:0; border-radius:12px;
-    background:var(--accent); color:#fff; font:800 14px var(--font-body);
-    display:flex; align-items:center; gap:10px; cursor:pointer;
-  }
-  .cal-picker::after{
-    content:''; width:6px; height:6px; border:solid currentColor;
-    border-width:0 2px 2px 0; transform:rotate(45deg); margin-top:-4px;
-  }
-  .cal-picker[aria-expanded="true"]{ background:var(--accent-dark); }
-  .cal-options{
-    position:absolute; inset-inline-start:0; top:calc(100% + 8px); z-index:20;
-    width:min(300px, 100%); max-height: min(240px, 45dvh); overflow:auto;
-    padding:8px; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px;
-    background:var(--card); border:1px solid var(--border); border-radius:10px;
-    box-shadow:0 12px 30px rgba(76,36,57,.18);
-  }
-  .cal-options[hidden]{ display:none; }
-  .year-search{ grid-column:1/-1; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px; }
-  .year-search label{ grid-column:1/-1; font-size:13px; font-weight:800; }
-  .year-search input{
-    min-width:0; padding:7px 9px; border:1px solid var(--border); border-radius:6px;
-    font:800 16px var(--font-body); color:var(--ink);
-  }
-  .cal-options .year-search button{ padding-inline:12px; background:var(--accent); color:#fff; }
-  .cal-options button{
-    min-height:38px; padding:5px 2px; border:0; border-radius:6px;
-    background:transparent; color:var(--ink); font:800 clamp(11px, 3.5vw, 14px) var(--font-body);
-    cursor:pointer;
-  }
-  .cal-options button:hover{ background:var(--bg-2); }
-  .cal-options button[aria-pressed="true"]{ background:var(--accent); color:#fff; }
-
-  .weekdays{ display:grid; grid-template-columns:repeat(7,1fr); margin-bottom:2px; }
-  .weekdays span{
-    text-align:center; font-size:10.5px; letter-spacing:.06em; color:var(--ink-soft);
-    font-weight:800; padding-bottom:8px; text-transform:uppercase;
-  }
-  .days-grid{ display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); grid-auto-rows:1fr; flex:1; gap:3px; overflow:auto; }
-  .day-cell{
-    border-radius:12px; padding:6px 5px; cursor:pointer; position:relative;
-    display:flex; flex-direction:column; gap:3px; min-height:56px; background:transparent;
-    transition:background .15s ease;
-  }
-  .day-num{
-    font-size:13px; font-weight:800; color:var(--ink); width:22px; height:22px;
-    display:flex; align-items:center; justify-content:center; border-radius:50%;
-  }
-  .day-tag{
-    font-size:9px; font-weight:800; border-radius:6px; padding:2px 5px;
-    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; line-height:1.4;
-  }
-  .tag-pink{ background:var(--pink-tag-bg); color:var(--pink-tag-text); }
-  .tag-green{ background:var(--green-tag-bg); color:var(--green-tag-text); }
-
-  /* ---------- DAY DETAIL ---------- */
-  #screen-day{ background:var(--bg); padding: calc(env(safe-area-inset-top) + 18px) 20px 20px; }
-  .day-topbar{ display:flex; align-items:center; gap:14px; margin-bottom:22px; }
-  .day-title{ font-family:var(--font-display); font-size:28px; font-weight:800; color:var(--ink); text-transform:capitalize; }
-  .day-sub{ font-size:12px; color:var(--ink-soft); letter-spacing:.05em; text-transform:uppercase; font-weight:800; }
-  .day-list{ flex:1; overflow:auto; display:flex; flex-direction:column; gap:10px; }
-  .day-item{
-    background:#fff; border-radius:16px; padding:14px 16px; display:flex; align-items:center; gap:12px;
-    box-shadow:0 4px 14px rgba(76,36,57,.05); border-left:4px solid var(--red);
-  }
-  .day-item.green{ border-left-color:var(--green); }
-  .day-item .time{ font-weight:800; font-size:13px; color:var(--ink); min-width:52px; }
-  .day-item .label{ font-size:14px; color:var(--ink); flex:1; font-weight:600; }
-  .day-item .del{ border:none; background:transparent; color:#C7CDD9; cursor:pointer; font-size:16px; }
-  .day-empty{ text-align:center; color:var(--ink-soft); font-size:14px; margin-top:40px; font-weight:600; }
-  .add-row{ display:flex; gap:8px; margin-top:14px; }
-  .add-row input{
-    flex:1; border:1.5px solid var(--border); border-radius:var(--r-pill); padding:12px 18px; font-size:14px;
-    font-family:var(--font-body); font-weight:600; background:#fff;
-  }
-  .add-row select{
-    border:1.5px solid var(--border); border-radius:var(--r-pill); padding:0 12px; font-size:13px; background:#fff; font-weight:700;
-  }
-
-  /* ---------- NOTAS GALLERY ---------- */
-  #screen-notas{ background:var(--bg); padding: calc(env(safe-area-inset-top) + 18px) 20px 20px; }
-  .notas-topbar{ display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; }
-  .notas-title{ font-family:var(--font-display); font-size:26px; font-weight:800; color:var(--ink); }
-  .notas-topbar-right{ display:flex; gap:10px; align-items:center; }
-  .new-note-btn{
-    background:var(--accent); color:#fff; border:none; border-radius:var(--r-pill); padding:12px 18px;
-    font-weight:800; font-size:13.5px; cursor:pointer; box-shadow:0 8px 18px rgba(168,46,97,.32);
-  }
-  .notas-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:14px; overflow:auto; padding-bottom:10px; flex:1; align-content:start; }
-  .note-card{
-    border:0; padding:0; font:inherit; text-align:left; border-radius:18px; overflow:hidden; cursor:pointer; box-shadow:0 6px 16px rgba(76,36,57,.07);
-    background:#fff; display:flex; flex-direction:column; transition:transform .15s ease;
-  }
-  .note-card:active{ transform:scale(.97); }
-  .note-thumb{ width:100%; height:120px; position:relative; overflow:hidden; }
-  .note-thumb img{ width:100%; height:100%; object-fit:contain; display:block; }
-  .note-meta{ min-width:0; max-width:100%; padding:10px 12px 12px; }
-  .note-meta .t{ font-size:13px; font-weight:800; color:var(--ink); margin-bottom:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .note-meta .d{ font-size:10.5px; color:var(--ink-soft); font-weight:700; }
-  .notas-empty{ text-align:center; color:var(--ink-soft); font-size:14px; margin-top:60px; grid-column:1/-1; font-weight:600; }
-
-  /* ---------- NOTE EDITOR ---------- */
-  #screen-editor{ background:var(--bg); }
-  .editor-topbar{
-    display:flex; align-items:center; gap:10px; padding:calc(env(safe-area-inset-top) + 14px) 16px 10px;
-    background:rgba(255,255,255,.75); backdrop-filter:blur(10px); border-bottom:1px solid var(--border);
-  }
-  .editor-title-input{
-    flex:1; border:none; background:transparent; font-family:var(--font-display); font-size:19px;
-    font-weight:700; color:var(--ink); outline:none;
-  }
-  .save-btn{
-    margin-left:auto; background:var(--accent); color:#fff; border:none; border-radius:var(--r-pill);
-    padding:10px 18px; font-weight:800; font-size:13px; cursor:pointer; flex-shrink:0;
-  }
-  .editor-toolbar{
-    display:grid; grid-template-columns:auto 1fr; align-items:center; gap:10px;
-    padding:9px 14px; background:rgba(255,255,255,.75);
-    backdrop-filter:blur(10px); border-bottom:1px solid var(--border);
-  }
-  .toolbar-undo{ display:flex; gap:6px; flex-shrink:0; }
-  .toolbar-main{ display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px; row-gap:8px; }
-  .tool-group{ display:flex; flex-direction:column; align-items:center; gap:4px; flex-shrink:0; }
-  .tool-dot{
-    width:14px; height:14px; border-radius:50%; cursor:pointer;
-    border:1.5px solid #fff; box-shadow:0 0 0 1.5px var(--border); flex-shrink:0;
-  }
-  .type-row{ display:flex; gap:10px; margin-bottom:18px; }
-  .type-opt{
-    flex:1; border:1.5px solid var(--border); border-radius:14px; padding:12px 6px; text-align:center;
-    cursor:pointer; font-weight:800; font-size:12px; color:var(--ink); background:#fff;
-  }
-  .type-opt.active{ border-color:var(--accent); background:var(--accent-tint); color:var(--accent-dark); }
-  .slider-row{ display:flex; align-items:center; gap:12px; margin-bottom:18px; }
-  .slider-row input[type=range]{ flex:1; accent-color:var(--accent); height:20px; }
-  .slider-preview{ width:26px; height:26px; border-radius:50%; background:var(--ink); flex-shrink:0; }
-  .slider-value{ font-size:12px; font-weight:700; color:var(--ink-soft); min-width:36px; text-align:right; }
-  .color-chip{
-    display:flex; align-items:center; gap:10px; width:100%; border:1.5px solid var(--border);
-    border-radius:14px; padding:10px 14px; background:#fff; cursor:pointer;
-    font-family:var(--font-body); font-weight:700; font-size:13px; color:var(--ink);
-  }
-  .color-chip-swatch{ width:22px; height:22px; border-radius:6px; border:1px solid rgba(0,0,0,.08); flex-shrink:0; }
-  .cp-square-wrap{ position:relative; margin-bottom:14px; border-radius:12px; overflow:hidden; }
-  #cpSquare{ display:block; width:100%; height:150px; cursor:crosshair; touch-action:none; }
-  .cp-square-thumb{
-    position:absolute; width:16px; height:16px; border-radius:50%; border:2.5px solid #fff;
-    box-shadow:0 0 0 1.5px rgba(0,0,0,.35), 0 1px 4px rgba(0,0,0,.3); transform:translate(-50%,-50%); pointer-events:none;
-  }
-  .cp-hue-row{ display:flex; align-items:center; gap:12px; margin-bottom:16px; }
-  .cp-eyedrop{
-    min-height:34px; padding:0 9px; border-radius:var(--r-pill); font:800 11px var(--font-body); border:1.5px solid var(--border); background:#fff;
-    display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0;
-  }
-  .cp-hue-slider{
-    flex:1; height:14px; border-radius:7px; -webkit-appearance:none; appearance:none;
-    background:linear-gradient(to right, red, #ff0, #0f0, #0ff, #00f, #f0f, red);
-  }
-  .cp-hue-slider::-webkit-slider-thumb{
-    -webkit-appearance:none; width:22px; height:22px; border-radius:50%; background:#fff;
-    border:2.5px solid #fff; box-shadow:0 0 0 1.5px rgba(0,0,0,.35), 0 1px 4px rgba(0,0,0,.3); cursor:pointer;
-  }
-  .cp-rgb-row{ display:flex; gap:10px; }
-  .cp-rgb-field{ flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; }
-  .cp-rgb-field input{
-    width:100%; text-align:center; border:1.5px solid var(--border); border-radius:10px; padding:8px 4px;
-    font-family:var(--font-body); font-weight:700; font-size:14px; color:var(--ink);
-  }
-  .cp-rgb-field label{ font-size:10.5px; letter-spacing:.06em; color:var(--ink-soft); font-weight:700; }
-  .note-workspace{
-    position:relative; flex:1; min-height:0; overflow:auto; overflow-anchor:none;
-    padding:var(--sheet-gutter); --sheet-gutter:clamp(6px, 2vw, 16px);
-  }
-  .canvas-wrap{
-    position:relative; overflow:hidden; width:100%;
-    height:100%; margin-inline:auto;
-  }
-  .note-workspace.is-panning #noteCanvas{ touch-action:pan-x pan-y; cursor:grab; }
-  .note-workspace.is-panning #noteCanvas:active{ cursor:grabbing; }
-  .note-workspace.is-panning .text-box,
-  .note-workspace.is-panning .sticky{ pointer-events:none; }
-  .note-workspace.is-panning .sticky *{ pointer-events:none; }
-  #noteCanvas{ position:absolute; inset:0; width:100%; height:100%; touch-action:none; }
-  .sel-overlay{ position:absolute; inset:0; pointer-events:none; }
-  .sel-marquee{ position:absolute; border:2px dashed var(--accent); background:rgba(168,46,97,.08); border-radius:8px; }
-  .sel-marquee.circle{ border-radius:50%; }
-  .stickies-layer{ position:absolute; inset:0; pointer-events:none; }
-  .sticky{ position:absolute; touch-action:none; cursor:grab; }
-  .sticky:active{ cursor:grabbing; }
-  .sticky.selected{ outline:2.5px solid var(--accent); outline-offset:2px; }
-  .sticky-tab{ border-radius:5px; opacity:.55; box-shadow:0 3px 8px rgba(0,0,0,.12); pointer-events:auto; }
-  .sticky-square{ border-radius:6px; box-shadow:0 6px 16px rgba(0,0,0,.16); padding:10px; pointer-events:auto; transform:rotate(-1.2deg); }
-  .sticky-square .sticky-text{ width:100%; height:100%; outline:none; font-family:var(--font-body); font-size:13px; color:rgba(20,23,28,.82); font-weight:600; overflow:hidden; cursor:text; }
-  .sticky-del{
-    position:absolute; top:-8px; right:-8px; min-height:20px; padding:0 6px; border-radius:var(--r-pill);
-    background:#fff; border:1px solid var(--border); font:800 10px var(--font-body); line-height:18px; text-align:center;
-    cursor:pointer; display:none; pointer-events:auto; color:var(--ink-soft); z-index:2;
-  }
-  .sticky-resize{
-    position:absolute; right:-7px; bottom:-7px; width:18px; height:18px; border-radius:50%;
-    background:#fff; border:1.5px solid var(--border); cursor:nwse-resize; display:none; pointer-events:auto;
-    touch-action:none; z-index:2;
-  }
-  .sticky:hover .sticky-del, .sticky.dragging .sticky-del, .sticky.selected .sticky-del{ display:block; }
-  .sticky:hover .sticky-resize, .sticky.dragging .sticky-resize, .sticky.selected .sticky-resize{ display:block; }
-  .sel-del-btn{
-    position:absolute; min-height:26px; padding:0 6px; border-radius:var(--r-pill); background:#fff; border:1.5px solid var(--accent);
-    color:var(--accent); display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:13px; font-weight:800;
-    pointer-events:auto; box-shadow:0 3px 8px rgba(76,36,57,.2); transform:translate(-50%,-50%);
-  }
-  .text-layer{ position:absolute; inset:0; pointer-events:none; }
-  .text-box{
-    position:absolute; min-width:60px; min-height:24px; outline:none; font-size:16px;
-    color:var(--paper-ink, var(--ink)); font-family:var(--font-body); font-weight:600; pointer-events:auto; padding:2px 4px; border-radius:4px;
-  }
-  .text-box:focus{ background:rgba(255,255,255,.5); }
-
-  .panel{
-    position:absolute; bottom:0; left:0; right:0; background:#fff; border-radius:24px 24px 0 0;
-    box-shadow:0 -8px 30px rgba(76,36,57,.15); padding:18px 18px calc(env(safe-area-inset-bottom) + 18px);
-    visibility:hidden; transform:translateY(100%); transition:transform .28s ease; z-index:30;
-  }
-  .panel.open{ visibility:visible; transform:translateY(0); }
-  .panel h4{ margin:0 0 12px; font-size:13px; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-soft); font-weight:800; }
-  #stylePanel, #colorPickerPanel{ max-height:85%; overflow:auto; }
-  #stylePanel .panel-close, #colorPickerPanel .panel-close{ position:sticky; top:0; float:right; z-index:1; }
-  .paper-format{ display:flex; flex-wrap:wrap; gap:10px; margin-bottom:16px; }
-  .paper-format label{ flex:1 1 130px; display:grid; gap:4px; font-size:13px; font-weight:800; }
-  .paper-format select{
-    width:100%; min-height:40px; padding:6px 8px; color:var(--ink); background:var(--card);
-    border:1px solid var(--border); border-radius:9px; font:inherit;
-  }
-  .template-row{ display:flex; flex-wrap:wrap; gap:8px; }
-  .template-opt{
-    min-height:42px; padding:6px 10px; border-radius:9px; border:1px solid var(--border);
-    color:var(--ink); background:var(--card); font:800 13px var(--font-body); cursor:pointer;
-  }
-  .template-opt.active{ border-color:var(--accent); background:var(--accent-tint); }
-  .panel-close{
-    position:absolute; top:-18px; right:18px; width:36px; height:36px; border-radius:50%;
-    background:#fff; box-shadow:0 4px 14px rgba(76,36,57,.15); border:none; display:flex; align-items:center; justify-content:center; cursor:pointer;
-  }
-
-
-  html{ background:#ECD8E2; }
-  .cal-card, .note-card{ border:1px solid var(--border); }
-  .day-cell:not(:disabled):hover{ box-shadow:inset 0 0 0 1px var(--accent); }
-  .day-cell.day-off{ background:var(--accent-tint); }
-  .day-cell.outside .day-num{ color:#877480; }
-  .day-cell.today{ background:var(--accent-dark); }
-  .day-cell.today .day-num{ color:#fff; }
-  #screen-editor{ background:#F2DFE8; }
-  .editor-body{ position:relative; display:flex; flex:1; min-height:0; flex-direction:column; }
-  .editor-body > .note-workspace{ order:1; min-width:0; }
-  .editor-toolbar{ align-items:start; flex-shrink:0; min-width:0; }
-  .editor-toolbar[hidden], .toolbar-grip[hidden]{ display:none; }
-  .editor-body[data-dock="bottom"] > .editor-toolbar,
-  .editor-body[data-dock="right"] > .editor-toolbar{ order:2; }
-  .editor-body[data-dock="left"], .editor-body[data-dock="right"]{ flex-direction:row; }
-  .editor-body[data-dock="left"] > .editor-toolbar,
-  .editor-body[data-dock="right"] > .editor-toolbar{
-    width:82px; display:flex; flex-direction:column; gap:8px;
-    overflow:auto; padding:8px 5px; border:1px solid var(--border);
-  }
-  .editor-body[data-dock="left"] :is(.toolbar-undo, .toolbar-main),
-  .editor-body[data-dock="right"] :is(.toolbar-undo, .toolbar-main){
-    flex-direction:column; align-items:center; width:100%;
-  }
-  .editor-body[data-dock="floating"] > .editor-toolbar{
-    position:absolute; z-index:5; display:grid; grid-template-columns:minmax(0,1fr);
-    width:min(270px, 100%); max-height:100%; overflow:auto; padding:8px;
-    background:var(--card); border:1px solid var(--border); border-radius:14px;
-    box-shadow:0 8px 26px rgba(76,36,57,.18);
-  }
-  .editor-toolbar .toolbar-grip{
-    width:100%; min-height:32px; cursor:grab; touch-action:none;
-    background:var(--accent-tint); color:var(--accent-dark);
-  }
-  .editor-toolbar .toolbar-grip:active{ cursor:grabbing; }
-  .toolbar-position{ display:block; margin-bottom:16px; }
-  .toolbar-main{ align-items:center; justify-content:flex-start; }
-  .tool-group{ flex-direction:row; }
-  .tool-dot{ width:24px; height:24px; padding:0; }
-  .canvas-wrap{
-    min-height:0;
-    border-radius:12px; background:#fff; box-shadow:0 2px 12px rgba(76,36,57,.13);
-  }
-  button:focus-visible, input:focus-visible, select:focus-visible{
-    outline:2px solid var(--accent-dark); outline-offset:2px;
-  }
-  @media (max-width:390px){
-    .cal-controls{ gap:6px; }
-    .cal-picker{ padding-inline:11px; }
-  }
-  @media (prefers-reduced-motion:reduce){
-    .screen, button{ transition:none; }
-  }
-  .add-row input, .editor-title-input, .cp-hue-slider{ min-width:0; }
-  .panel-close{ width:auto; padding-inline:9px; font:800 12px var(--font-body); }
-  .day-item .del{ color:var(--ink-soft); font:800 12px var(--font-body); }
-  @media (max-width:640px){
-    .editor-toolbar{ grid-template-columns:minmax(0,1fr); padding-inline:8px; }
-    .toolbar-main{ justify-content:flex-start; gap:6px; padding:3px 2px; }
-    .toolbar-main > button{ flex-shrink:0; }
-  }
-  .day-cell{ border:0; font:inherit; text-align:left; }
-  .day-cell:disabled{ cursor:default; }
-  @media (max-width:480px){
-    .editor-toolbar{ gap:4px; }
-    .day-cell{ padding:4px 2px; min-height:42px; }
-    .day-tag{ padding-inline:2px; }
-  }
-
-</style>
-<link rel="stylesheet" href="./portada.css?v=6">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gabriela&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./css/app.css">
+<link rel="stylesheet" href="./css/calendar.css">
+<link rel="stylesheet" href="./css/notes.css">
+<link rel="stylesheet" href="./css/drawing.css">
+<link rel="stylesheet" href="./css/books.css">
 </head>
-<body>
+<body data-screen="acceso">
 <svg class="icon-defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
   <symbol id="icon-undo" viewBox="0 0 24 24"><path d="M9 5 4 10l5 5M4 10h10a5 5 0 0 1 0 10h-2"/></symbol>
   <symbol id="icon-redo" viewBox="0 0 24 24"><path d="m15 5 5 5-5 5m5-5H10a5 5 0 0 0 0 10h2"/></symbol>
@@ -443,81 +35,184 @@
   <symbol id="icon-hand" viewBox="0 0 24 24"><path d="M8 13V6a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-5a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v6a6 6 0 0 1-6 6h-2a5 5 0 0 1-4-2l-4-5a1.5 1.5 0 0 1 2-2z"/></symbol>
   <symbol id="icon-grip" viewBox="0 0 24 24"><path d="M7 9h10M7 15h10"/></symbol>
   <symbol id="icon-settings" viewBox="0 0 24 24"><path d="m10 3-.7 2.5-2 .9-2.3-1.1-2 3.4 1.8 1.8v3L3 15.3l2 3.4 2.3-1.1 2 .9.7 2.5h4l.7-2.5 2-.9 2.3 1.1 2-3.4-1.8-1.8v-3L21 8.7l-2-3.4-2.3 1.1-2-.9L14 3z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7M6 9.5V20h4.5v-5.5h3V20H18V9.5"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01" stroke-width="2.2"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="M4 8h16M8 12h8M8 15.5h5"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.5C10 4.8 7 4.4 3.5 4.8v13.4c3.500-.4 6.500 0 8.500 1.800 2-1.800 5-2.200 8.500-1.800V4.800C17 4.400 14 4.800 12 6.500zM12 6.500V20"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.300 18.500c1.200-2.300 3.200-3.500 5.700-3.500s4.500 1.200 5.700 3.500"/></symbol>
+  <symbol id="i-compose" viewBox="0 0 24 24"><path d="M20 12.500V17a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h5"/><path d="m10 14 .6-2.800 8-8a1.400 1.400 0 0 1 2 2l-8 8z"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.500 17.500v-11a2 2 0 0 1 2-2h4l2 2.500h7a2 2 0 0 1 2 2v8.500a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2zM3.500 10.500h17"/></symbol>
+  <symbol id="i-folder-plus" viewBox="0 0 24 24"><path d="M12.500 19.500h-7a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2h4l2 2.500h7a2 2 0 0 1 2 2v2.500M18 14.500v6M15 17.500h6"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.500 6.500h15M9.500 6.500V5a1.500 1.500 0 0 1 1.500-1.500h2A1.500 1.500 0 0 1 14.500 5v1.500M6 6.500l.8 12a2 2 0 0 0 2 2h6.400a2 2 0 0 0 2-2l.8-12M10 10.500v6M14 10.500v6"/></symbol>
+  <symbol id="i-restore" viewBox="0 0 24 24"><path d="M4 5v5h5M4.500 10a8 8 0 1 1-.5 4"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M8.500 3.500h7l-1 7 3 3.500h-11l3-3.500zM12 14v7"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m14.500 5-7 7 7 7" stroke-width="2.200"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9.500 5 7 7-7 7" stroke-width="2.200"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9.500 6 6 6-6"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h.01M12 12h.01M16 12h.01" stroke-width="2.400"/></symbol>
+  <symbol id="i-checklist" viewBox="0 0 24 24"><circle cx="5.500" cy="7" r="2.500"/><circle cx="5.500" cy="17" r="2.500"/><path d="M11 7h9.500M11 17h9.500M4.500 7l.8.8 1.400-1.600"/></symbol>
+  <symbol id="i-format" viewBox="0 0 24 24"><path d="m3 18 4.700-12h.6L13 18M4.700 14h6.600"/><circle cx="17.500" cy="14.700" r="3.200"/><path d="M20.700 11v7"/></symbol>
+  <symbol id="i-table" viewBox="0 0 24 24"><rect x="3.500" y="5" width="17" height="14" rx="2.500"/><path d="M3.500 9.700h17M3.500 14.300h17M12 5v14"/></symbol>
+  <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.500"/><circle cx="8" cy="9.700" r="1.600"/><path d="m3.500 17 5-4 3 2.200 4-4.200 5 5"/></symbol>
+  <symbol id="i-markup" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 19.500 2.500-9L12 6l1.500 4.500 2.500 9M10 12.500h4"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M8 9.500H6.500a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2H16M12 15V3.500M8.500 7 12 3.500 15.500 7"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.500"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8.500 6.500h12M8.500 12h12M8.500 17.500h12M4 6.500h.01M4 12h.01M4 17.500h.01" stroke-width="2"/></symbol>
+  <symbol id="i-sidebar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M9.500 5v14M5.500 8.500H7M5.500 11H7"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4.500v15M4.500 12h15"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
+  <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M10 4c.8 4.500 2.500 6.200 7 7-4.500.8-6.200 2.500-7 7-.8-4.500-2.500-6.200-7-7 4.500-.8 6.200-2.500 7-7zM18.500 3c.3 1.700 1 2.400 2.500 2.700-1.500.3-2.200 1-2.500 2.600-.3-1.600-1-2.300-2.500-2.600 1.500-.3 2.200-1 2.500-2.700zM18.500 16c.2 1.300.8 1.800 2 2-1.200.3-1.800.8-2 2-.2-1.200-.8-1.700-2-2 1.200-.2 1.800-.7 2-2z"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m10 3-.7 2.500-2 .9-2.300-1.100-2 3.400 1.800 1.800v3L3 15.300l2 3.400 2.300-1.100 2 .9.700 2.500h4l.7-2.500 2-.9 2.300 1.100 2-3.400-1.800-1.800v-3L21 8.700l-2-3.400-2.300 1.100-2-.9L14 3z"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20S3.500 15 3.500 9.200A4.700 4.700 0 0 1 12 6.500a4.700 4.700 0 0 1 8.500 2.700C20.500 15 12 20 12 20z"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><rect x="3.500" y="7.500" width="17" height="12.500" rx="2.500"/><path d="M8.500 7.500V6A2 2 0 0 1 10.500 4h3a2 2 0 0 1 2 2v1.500M3.500 12.500h17"/></symbol>
+  <symbol id="i-health" viewBox="0 0 24 24"><path d="M9 4h6v5h5v6h-5v5H9v-5H4V9h5z"/></symbol>
+  <symbol id="i-crown" viewBox="0 0 24 24"><path d="m4 8 4 4 4-6.500L16 12l4-4-1.500 10.500h-13z"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M5 11V9.500a3 3 0 0 1 3-3h11M16 3.500l3 3-3 3M19 13v1.500a3 3 0 0 1-3 3H5M8 14.500l-3 3 3 3"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.700 0l3-3A4 4 0 0 0 13 5.300l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 5 4 10l5 5M4 10h10a5 5 0 0 1 0 10h-2"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 5 5 5-5 5m5-5H10a5 5 0 0 0 0 10h2"/></symbol>
 </svg>
 <div id="app">
+  <nav class="rail" aria-label="Secciones">
+    <button type="button" data-go="inicio"><svg class="icon" aria-hidden="true"><use href="#i-home"></use></svg><span>Inicio</span></button>
+    <button type="button" data-go="calendario"><svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg><span>Calendario</span></button>
+    <button type="button" data-go="notas"><svg class="icon" aria-hidden="true"><use href="#i-note"></use></svg><span>Notas</span></button>
+    <button type="button" data-go="libros"><svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg><span>Libros</span></button>
+    <button type="button" data-account><svg class="icon" aria-hidden="true"><use href="#i-user"></use></svg><span>Cuenta</span></button>
+  </nav>
+  <main id="screens">
 
-  <!-- PORTADA -->
-  <div class="screen active" id="screen-portada">
-    <div class="portada-inner">
-      <div class="portada-eyebrow">Cuaderno personal</div>
-      <h1 class="portada-title">Agenda<span class="years">2026 · 2027</span></h1>
-      <div class="portada-grid">
-        <button type="button" class="portada-btn" onclick="goTo('calendario')">Calendario</button>
-        <button type="button" class="portada-btn" onclick="goTo('notas')">Notas</button>
-        <a class="portada-btn" href="./prueba-cuentas.html?vista=libros">Libros</a>
+  <section class="screen active" id="screen-acceso" aria-labelledby="accessTitle">
+    <div class="access-card">
+      <p class="access-brand">Agenda</p>
+      <h1 id="accessTitle" tabindex="-1">Iniciar sesión</h1>
+      <form id="accountForm">
+        <label>Correo electrónico<input id="accountEmail" type="email" autocomplete="email" required></label>
+        <label>Contraseña<input id="accountPassword" type="password" autocomplete="current-password" required></label>
+        <button type="submit" class="btn" id="accountSubmit" disabled>Iniciar sesión</button>
+      </form>
+      <div class="access-links">
+        <button type="button" class="link" id="accountMode">Crear cuenta</button>
+        <button type="button" class="link" id="forgotPassword">He olvidado mi contraseña</button>
       </div>
+      <button type="button" class="btn light" id="googleAccount"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true" focusable="false">
+        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.25 5.47-4.76 7.16l7.73 6C44.42 38 46.98 31.84 46.98 24.55z"/>
+        <path fill="#FBBC05" d="M10.53 28.59a14.4 14.4 0 0 1 0-9.18l-7.98-6.19a24 24 0 0 0 0 21.56z"/>
+        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.82l-7.73-6c-2.15 1.45-4.93 2.32-8.18 2.32-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.5 42.62 14.62 48 24 48z"/>
+      </svg> Continuar con Google</button>
+      <button type="button" class="btn light" id="useLocal">Usar sin cuenta</button>
+      <p class="hint">Sin cuenta, tus datos se guardan solo en este navegador.</p>
+      <p id="accountStatus" role="status">Conectando…</p>
+      <details id="accountAdmin"><summary>Acceso de administrador</summary>
+        <button type="button" class="link" id="openAdmin">Iniciar sesión como administrador</button>
+      </details>
     </div>
-  </div>
+  </section>
 
-  <!-- CALENDARIO -->
-  <div class="screen" id="screen-calendario">
-    <div class="cal-topbar">
-      <div class="cal-topbar-title">Calendario</div>
-      <button class="round-btn" onclick="goTo('portada')" title="Volver a la portada">Portada</button>
-    </div>
-    <div class="cal-card">
-      <div class="cal-controls" style="position:relative;">
-        <button class="cal-picker" type="button" id="monthPicker" aria-controls="calOptions" aria-expanded="false">
-          <span id="monthName">Enero</span>
-        </button>
-        <button class="cal-picker" type="button" id="yearPicker" aria-controls="calOptions" aria-expanded="false">
-          <span id="yearLabel">2026</span>
-        </button>
-        <div class="cal-options" id="calOptions" role="group" hidden></div>
+  <section class="screen" id="screen-inicio" aria-labelledby="homeGreeting">
+    <div class="home">
+      <button type="button" class="tear" id="tearOff" aria-label="Abrir el calendario en hoy"></button>
+      <div class="home-today">
+        <h1 id="homeGreeting" tabindex="-1">Hola</h1>
+        <form class="quick-add" id="quickAdd">
+          <input id="quickText" maxlength="240" required aria-label="Añadir algo para hoy" placeholder="Añade algo para hoy">
+          <button class="btn" type="submit">Añadir</button>
+        </form>
+        <div id="homeToday"></div>
       </div>
-      <div class="weekdays">
-        <span>LUN</span><span>MAR</span><span>MIÉ</span><span>JUE</span><span>VIE</span><span>SÁB</span><span>DOM</span>
-      </div>
-      <div class="days-grid" id="daysGrid"></div>
+      <section class="home-block" aria-labelledby="homeNextTitle"><h2 id="homeNextTitle">Próximos días</h2><div id="homeNext"></div></section>
+      <section class="home-block" aria-labelledby="homeNotesTitle"><h2 id="homeNotesTitle">Últimas notas</h2><div id="homeNotes"></div></section>
+      <section class="home-block home-reading" aria-labelledby="homeReadingTitle"><h2 id="homeReadingTitle">Estoy leyendo</h2><div id="homeReading"></div></section>
     </div>
-  </div>
+  </section>
 
-  <!-- DAY DETAIL -->
-  <div class="screen" id="screen-day">
-    <div class="day-topbar">
-      <button class="round-btn light" onclick="goTo('calendario')">Volver</button>
-      <div>
-        <div class="day-sub" id="daySub">Enero 2026</div>
-        <div class="day-title" id="dayTitle">Jueves 8</div>
+  <section class="screen" id="screen-calendario" aria-labelledby="calendarTitle">
+    <header class="cal-head">
+      <h1><button type="button" id="calendarTitle" aria-expanded="false" aria-controls="monthPicker"><span id="calendarMonth"></span><svg class="icon" aria-hidden="true"><use href="#i-down"></use></svg></button></h1>
+      <div class="cal-nav">
+        <button type="button" class="icon-btn" id="prevMonth" title="Mes anterior" aria-label="Mes anterior"><svg class="icon" aria-hidden="true"><use href="#i-left"></use></svg></button>
+        <button type="button" class="btn light small" id="goToday">Hoy</button>
+        <button type="button" class="icon-btn" id="nextMonth" title="Mes siguiente" aria-label="Mes siguiente"><svg class="icon" aria-hidden="true"><use href="#i-right"></use></svg></button>
+        <button type="button" class="icon-btn" id="openCalendarSettings" title="Ajustes del calendario" aria-label="Ajustes del calendario"><svg class="icon" aria-hidden="true"><use href="#i-gear"></use></svg></button>
       </div>
-    </div>
-    <div class="day-list" id="dayList"></div>
-    <form class="add-row" onsubmit="event.preventDefault(); addDayItem()">
-      <input type="text" id="newItemText" aria-label="Tarea o evento" maxlength="240" required placeholder="Añade una tarea o evento...">
-      <select id="newItemColor" aria-label="Color"><option value="pink">Rosa</option><option value="green">Verde</option></select>
-      <button class="round-btn" type="submit" aria-label="Añadir">Añadir</button>
-    </form>
-  </div>
-
-  <!-- NOTAS GALLERY -->
-  <div class="screen" id="screen-notas">
-    <div class="notas-topbar">
-      <div class="notas-title">Notas</div>
-      <div class="notas-topbar-right">
-        <button class="new-note-btn" onclick="createNote()">Nueva nota</button>
-        <button class="round-btn" onclick="goTo('portada')">Portada</button>
+      <div id="monthPicker" hidden></div>
+    </header>
+    <p id="googleCalendarStatus" role="status"></p>
+    <div class="cal-body">
+      <div class="cal-month">
+        <div class="weekdays" aria-hidden="true"><span>lun</span><span>mar</span><span>mié</span><span>jue</span><span>vie</span><span>sáb</span><span>dom</span></div>
+        <div class="days-grid" id="daysGrid"></div>
       </div>
+      <section class="day-panel" aria-labelledby="dayTitle">
+        <h2 id="dayTitle" tabindex="-1"></h2>
+        <p id="dayLabels"></p>
+        <div id="dayList"></div>
+        <button type="button" class="btn" id="addEvent"><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg> Añadir evento</button>
+      </section>
     </div>
-    <div class="notas-grid" id="notasGrid"></div>
-  </div>
+  </section>
 
-  <!-- NOTE EDITOR -->
-  <div class="screen" id="screen-editor">
+  <section class="screen" id="screen-notas" aria-label="Notas" data-pane="list">
+    <aside class="n-folders">
+      <header><h1 class="n-large">Carpetas</h1></header>
+      <div id="folderList"></div>
+      <footer><button type="button" class="n-tool" id="newFolder"><svg class="icon" aria-hidden="true"><use href="#i-folder-plus"></use></svg><span>Nueva carpeta</span></button></footer>
+    </aside>
+    <div class="n-list">
+      <header class="n-bar">
+        <button type="button" class="n-back" id="backToFolders"><svg class="icon" aria-hidden="true"><use href="#i-left"></use></svg><span>Carpetas</span></button>
+        <button type="button" class="n-tool only-wide" id="toggleFolders" title="Ocultar o mostrar carpetas" aria-label="Ocultar o mostrar carpetas"><svg class="icon" aria-hidden="true"><use href="#i-sidebar"></use></svg></button>
+        <span class="n-space"></span>
+        <button type="button" class="n-tool" id="toggleView"></button>
+        <button type="button" class="n-tool" id="listMenu" title="Más opciones" aria-label="Más opciones de la carpeta"><svg class="icon" aria-hidden="true"><use href="#i-more"></use></svg></button>
+      </header>
+      <h2 class="n-large" id="folderTitle"></h2>
+      <label class="n-search"><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg><input type="search" id="noteSearch" placeholder="Buscar" aria-label="Buscar en las notas"></label>
+      <div id="noteList"></div>
+      <footer class="n-foot"><span id="noteCount"></span><button type="button" class="n-tool" data-new-note title="Nueva nota" aria-label="Nueva nota"><svg class="icon" aria-hidden="true"><use href="#i-compose"></use></svg></button></footer>
+    </div>
+    <div class="n-editor">
+      <header class="n-bar">
+        <button type="button" class="n-back" id="backToList"><svg class="icon" aria-hidden="true"><use href="#i-left"></use></svg><span>Notas</span></button>
+        <div class="n-tools" id="noteTools" role="toolbar" aria-label="Formato">
+          <button type="button" class="n-tool" id="formatButton" title="Formato" aria-label="Formato" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-format"></use></svg></button>
+          <button class="n-tool" type="button" data-cmd="checklist" title="Lista de comprobación" aria-label="Lista de comprobación"><svg class="icon" aria-hidden="true"><use href="#i-checklist"></use></svg></button>
+          <button class="n-tool" type="button" data-cmd="table" title="Tabla" aria-label="Tabla"><svg class="icon" aria-hidden="true"><use href="#i-table"></use></svg></button>
+          <button type="button" class="n-tool" id="addPhoto" title="Foto" aria-label="Añadir una foto"><svg class="icon" aria-hidden="true"><use href="#i-photo"></use></svg></button>
+          <button type="button" class="n-tool" id="openDraw" title="Dibujo" aria-label="Dibujar en la nota"><svg class="icon" aria-hidden="true"><use href="#i-markup"></use></svg></button>
+        </div>
+        <span class="n-space"></span>
+        <button type="button" class="n-tool" id="shareNote" title="Compartir" aria-label="Compartir"><svg class="icon" aria-hidden="true"><use href="#i-share"></use></svg></button>
+        <button type="button" class="n-tool" id="noteMenu" title="Más opciones" aria-label="Más opciones de la nota"><svg class="icon" aria-hidden="true"><use href="#i-more"></use></svg></button>
+        <button type="button" class="n-tool only-wide" data-new-note title="Nueva nota" aria-label="Nueva nota"><svg class="icon" aria-hidden="true"><use href="#i-compose"></use></svg></button>
+        <button type="button" class="n-done" id="noteDone">OK</button>
+        <div class="format-panel" id="formatPanel" hidden>
+          <div class="format-styles">
+            <button type="button" data-cmd="h1">Título</button><button type="button" data-cmd="h2">Encabezado</button><button type="button" data-cmd="h3">Subtítulo</button><button type="button" data-cmd="p">Cuerpo</button><button type="button" data-cmd="pre">Monoespaciado</button>
+          </div>
+          <div class="format-row"><button type="button" data-cmd="bold" title="Negrita" aria-label="Negrita"><b>B</b></button><button type="button" data-cmd="italic" title="Cursiva" aria-label="Cursiva"><i>I</i></button><button type="button" data-cmd="underline" title="Subrayado" aria-label="Subrayado"><u>U</u></button><button type="button" data-cmd="strikeThrough" title="Tachado" aria-label="Tachado"><s>S</s></button><button type="button" data-cmd="highlight" title="Resaltar" aria-label="Resaltar"><mark>A</mark></button></div>
+          <div class="format-row"><button type="button" data-cmd="insertUnorderedList" title="Lista con viñetas" aria-label="Lista con viñetas">•&nbsp;≡</button><button type="button" data-cmd="insertOrderedList" title="Lista numerada" aria-label="Lista numerada">1.&nbsp;≡</button><button type="button" data-cmd="outdent" title="Reducir sangría" aria-label="Reducir sangría">⇤</button><button type="button" data-cmd="indent" title="Aumentar sangría" aria-label="Aumentar sangría">⇥</button><button type="button" data-cmd="blockquote" title="Cita" aria-label="Cita">❝</button></div>
+        </div>
+      </header>
+      <div class="n-paper" id="notePaper">
+        <p class="n-date" id="noteDate"></p>
+        <div id="noteBody" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Texto de la nota" spellcheck="true"></div>
+        <div class="table-tools" id="tableTools" hidden><button type="button" data-table="row">Añadir fila</button><button type="button" data-table="col">Añadir columna</button><button type="button" data-table="delrow">Quitar fila</button><button type="button" data-table="delcol">Quitar columna</button></div>
+        <button type="button" id="noteDrawing" aria-label="Editar el dibujo" hidden></button>
+      </div>
+      <div class="n-none" id="noteNone"><p>Ninguna nota seleccionada</p></div>
+      <input type="file" id="photoFile" accept="image/*" multiple hidden>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-editor" aria-label="Dibujo">
     <div class="editor-topbar">
-      <button class="round-btn" onclick="closeEditor()">Volver</button>
-      <input class="editor-title-input" id="editorTitle" aria-label="Título de la nota" placeholder="Título de la nota">
-      <button type="button" class="tool-btn" onclick="openPanel()" title="Configuración de la nota" aria-label="Configuración de la nota"><svg class="tool-icon" aria-hidden="true" focusable="false"><use href="#icon-settings"></use></svg></button>
-      <button class="save-btn" onclick="saveNote()">Guardar</button>
+      <h1 class="draw-title" tabindex="-1">Dibujo</h1>
+      <button type="button" class="tool-btn" onclick="openPanel()" title="Papel y barra de herramientas" aria-label="Papel y barra de herramientas"><svg class="tool-icon" aria-hidden="true" focusable="false"><use href="#icon-settings"></use></svg></button>
+      <button type="button" class="save-btn" onclick="closeDrawing()">Listo</button>
     </div>
     <div class="editor-body" id="editorBody" data-dock="top">
       <div class="editor-toolbar" id="noteToolbar" role="group" aria-label="Herramientas de notas">
@@ -566,17 +261,17 @@
       </div>
     </div>
     <div class="panel" id="penPanel">
-      <button class="panel-close" onclick="closePenPanel()">Cerrar</button>
+      <button type="button" class="panel-close" onclick="closePenPanel()">Cerrar</button>
       <h4>Tipo de trazo</h4>
       <div class="type-row" id="penTypeRow"></div>
       <h4>Grosor</h4>
       <div class="slider-row">
-        <input type="range" id="penWidthSlider" min="1" max="26" step="1">
+        <input type="range" id="penWidthSlider" aria-label="Grosor" min="1" max="26" step="1">
         <div class="slider-preview" id="penWidthPreview"></div>
       </div>
       <h4>Transparencia</h4>
       <div class="slider-row">
-        <input type="range" id="penAlphaSlider" min="10" max="100" step="5">
+        <input type="range" id="penAlphaSlider" aria-label="Transparencia" min="10" max="100" step="5">
         <div class="slider-value" id="penAlphaValue">100%</div>
       </div>
       <h4>Color</h4>
@@ -586,7 +281,7 @@
       </button>
     </div>
     <div class="panel" id="highlighterPanel">
-      <button class="panel-close" onclick="closeHighlighterPanel()">Cerrar</button>
+      <button type="button" class="panel-close" onclick="closeHighlighterPanel()">Cerrar</button>
       <h4>Color del subrayador</h4>
       <button class="color-chip" id="hlColorChip" onclick="openColorPicker('highlighter')">
         <span class="color-chip-swatch" id="hlChipSwatch"></span>
@@ -594,7 +289,7 @@
       </button>
     </div>
     <div class="panel" id="positTabPanel">
-      <button class="panel-close" onclick="closePositTabPanel()">Cerrar</button>
+      <button type="button" class="panel-close" onclick="closePositTabPanel()">Cerrar</button>
       <h4>Color rápido</h4>
       <div class="swatch-row" id="tabColorRow"></div>
       <h4>Color personalizado</h4>
@@ -604,7 +299,7 @@
       </button>
     </div>
     <div class="panel" id="positSquarePanel">
-      <button class="panel-close" onclick="closePositSquarePanel()">Cerrar</button>
+      <button type="button" class="panel-close" onclick="closePositSquarePanel()">Cerrar</button>
       <h4>Color rápido</h4>
       <div class="swatch-row" id="squareColorRow"></div>
       <h4>Color personalizado</h4>
@@ -614,25 +309,25 @@
       </button>
     </div>
     <div class="panel" id="colorPickerPanel">
-      <button class="panel-close" onclick="closeColorPicker()">Cerrar</button>
+      <button type="button" class="panel-close" onclick="closeColorPicker()">Cerrar</button>
       <div class="cp-square-wrap">
         <canvas id="cpSquare" width="280" height="150"></canvas>
         <div class="cp-square-thumb" id="cpSquareThumb"></div>
       </div>
       <div class="cp-hue-row">
         <button class="cp-eyedrop" id="cpEyedrop" title="Cuentagotas">Cuentagotas</button>
-        <input type="range" id="cpHue" class="cp-hue-slider" min="0" max="360" value="0">
+        <input type="range" id="cpHue" aria-label="Tono" class="cp-hue-slider" min="0" max="360" value="0">
       </div>
       <div class="cp-rgb-row">
-        <div class="cp-rgb-field"><input type="number" id="cpR" min="0" max="255"><label>R</label></div>
-        <div class="cp-rgb-field"><input type="number" id="cpG" min="0" max="255"><label>G</label></div>
-        <div class="cp-rgb-field"><input type="number" id="cpB" min="0" max="255"><label>B</label></div>
+        <div class="cp-rgb-field"><input type="number" id="cpR" min="0" max="255"><label for="cpR">R</label></div>
+        <div class="cp-rgb-field"><input type="number" id="cpG" min="0" max="255"><label for="cpG">G</label></div>
+        <div class="cp-rgb-field"><input type="number" id="cpB" min="0" max="255"><label for="cpB">B</label></div>
       </div>
       <button class="save-btn" style="width:100%; margin-top:14px; justify-content:center;" onclick="applyPickedColor()">Usar este color</button>
     </div>
     <div class="panel" id="stylePanel">
-      <button class="panel-close" onclick="closePanel()">Cerrar</button>
-      <h4>Configuración de la nota</h4>
+      <button type="button" class="panel-close" onclick="closePanel()">Cerrar</button>
+      <h4>Papel y barra de herramientas</h4>
       <div class="paper-format toolbar-position">
         <label>Barra de herramientas
           <select id="toolbarDock" onchange="changeToolbarDock(this.value)">
@@ -673,1231 +368,124 @@
       <button type="button" class="btn-secondary" style="margin-top:16px" onclick="savePaperDefaults()">Usar en mis próximas notas</button>
       <div id="paperPreferenceStatus" role="status"></div>
     </div>
-  </div>
+  </section>
 
+  <section class="screen" id="screen-libros" aria-labelledby="booksTitle">
+    <div class="books" id="booksScroll">
+      <header class="books-head">
+        <h1 id="booksTitle" tabindex="-1">Mi biblioteca</h1>
+        <button type="button" class="goal" id="goalButton"></button>
+      </header>
+      <form id="bookSearch" role="search">
+        <label class="search-field"><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg><input id="bookQuery" type="search" maxlength="150" aria-label="Buscar libros" placeholder="Título, autora, ISBN o «una novela de misterio en Galicia»"></label>
+        <button class="btn" type="submit"><svg class="icon" aria-hidden="true"><use href="#i-sparkles"></use></svg> Buscar con IA</button>
+      </form>
+      <div class="book-filters">
+        <div id="bookCategories" role="group" aria-label="Explorar por género"></div>
+        <label>Edad <select id="bookAge"></select></label>
+        <button type="button" class="link" id="manualBook">Añadir a mano</button>
+      </div>
+      <section id="bookFound" aria-labelledby="bookFoundTitle" hidden>
+        <div class="shelf-head"><h2 id="bookFoundTitle">Resultados</h2><button type="button" class="link" id="closeResults">Cerrar resultados</button></div>
+        <p id="bookSearchStatus" role="status"></p>
+        <p id="bookAiStatus" role="status"></p>
+        <div class="shelf" id="bookResults"></div>
+        <button class="btn light" id="bookMore" type="button" hidden>Cargar más libros</button>
+      </section>
+      <section aria-labelledby="bookGalleryTitle">
+        <div class="shelf-head">
+          <h2 id="bookGalleryTitle" tabindex="-1">Mis libros</h2>
+          <div id="bookTabs" role="group" aria-label="Estado de lectura"></div>
+          <label>Ordenar <select id="bookSort"><option value="added">Últimos añadidos</option><option value="rating">Mejor valorados</option><option value="title">Título</option><option value="author">Autoría</option></select></label>
+        </div>
+        <div class="shelf" id="bookGallery"></div>
+      </section>
+    </div>
+  </section>
+  </main>
 
+  <dialog id="bookDialog" aria-labelledby="bookDialogTitle">
+    <button type="button" class="icon-btn dialog-close" aria-label="Cerrar"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+    <div id="bookDialogBody"></div>
+  </dialog>
+  <dialog id="manualDialog" aria-labelledby="manualTitle">
+    <form id="manualForm" class="stack">
+      <h2 id="manualTitle">Añadir un libro</h2>
+      <label>Título<input name="title" required maxlength="200"></label>
+      <label>Autoría<input name="author" maxlength="160"></label>
+      <label>Páginas<input name="pages" type="number" min="1" max="20000"></label>
+      <label>Dirección de la portada (opcional)<input name="coverUrl" type="url" placeholder="https://"></label>
+      <div class="row-end"><button type="button" class="btn light" data-close>Cancelar</button><button class="btn" type="submit">Añadir libro</button></div>
+    </form>
+  </dialog>
+  <dialog id="eventDialog" aria-labelledby="eventTitle">
+    <form id="eventForm" class="stack">
+      <h2 id="eventTitle">Nuevo evento</h2>
+      <label>Qué<input name="label" required maxlength="240"></label>
+      <div class="two"><label>Día<input name="date" type="date" required></label><label>Hora (opcional)<input name="time" type="time"></label></div>
+      <fieldset><legend>Tipo</legend><div id="eventKinds"></div></fieldset>
+      <label>Repetir<select name="repeat"><option value="none">No se repite</option><option value="day">Cada día</option><option value="week">Cada semana</option><option value="month">Cada mes</option><option value="year">Cada año</option></select></label>
+      <label>Detalles<textarea name="note" rows="2" maxlength="1000"></textarea></label>
+      <div class="row-end"><button type="button" class="link danger" id="deleteEvent">Eliminar</button><button type="button" class="btn light" data-close>Cancelar</button><button class="btn" type="submit">Guardar</button></div>
+    </form>
+  </dialog>
+  <dialog id="calendarSettings" aria-labelledby="calendarSettingsTitle">
+    <div class="stack">
+      <h2 id="calendarSettingsTitle">Ajustes del calendario</h2>
+      <p>Conecta Google Calendar para ver aquí los eventos de tu calendario principal. La agenda solo los lee.</p>
+      <button type="button" class="btn" id="connectGoogleCalendar">Conectar Google Calendar</button>
+      <button type="button" class="btn light" id="disconnectGoogleCalendar" hidden>Desconectar Google Calendar</button>
+      <label class="check"><input id="showGoogleCalendarEvents" type="checkbox" checked> Mostrar eventos de Google Calendar</label>
+      <div class="row-end"><button type="button" class="btn light" data-close>Cerrar</button></div>
+    </div>
+  </dialog>
+  <dialog id="accountDialog" aria-labelledby="accountDialogTitle">
+    <div class="stack">
+      <h2 id="accountDialogTitle">Cuenta</h2>
+      <p><strong id="activeProfile"></strong><br><span id="accountSaveStatus"></span></p>
+      <button type="button" class="btn" id="retryAccountSave" hidden>Reintentar guardado</button>
+      <button type="button" class="btn light" id="exportData">Descargar una copia</button>
+      <button type="button" class="btn light" id="importData">Importar una copia</button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+      <button type="button" class="btn light" id="showCopies" hidden>Copias automáticas</button>
+      <button type="button" class="btn light" id="addLocalData" hidden>Añadir los datos sin cuenta de este navegador</button>
+      <button type="button" class="btn light" id="endProfile">Cerrar sesión</button>
+      <p id="signOutError" role="alert"></p>
+      <p class="app-version" id="appVersion"></p>
+      <div class="row-end"><button type="button" class="btn" data-close>Cerrar</button></div>
+    </div>
+  </dialog>
+  <dialog id="copiesDialog" aria-labelledby="copiesTitle">
+    <div class="stack">
+      <h2 id="copiesTitle">Copias automáticas</h2>
+      <p>Se guardan en este dispositivo. Recuperar una copia añade lo que falte y no borra nada.</p>
+      <p id="copiesEmpty">Todavía no hay copias. La primera se hará cuando tengas algo guardado.</p>
+      <ul id="copiesList"></ul>
+      <div class="row-end"><button type="button" class="btn" data-close>Cerrar</button></div>
+    </div>
+  </dialog>
+  <dialog id="askDialog" aria-labelledby="askTitle" aria-describedby="askMessage">
+    <form method="dialog" class="stack">
+      <h2 id="askTitle"></h2><p id="askMessage"></p>
+      <input id="askInput" maxlength="80" aria-labelledby="askTitle" hidden>
+      <div class="row-end"><button type="button" class="btn light" id="askCancel">Cancelar</button><button class="btn" id="askOk" value="ok">Aceptar</button></div>
+    </form>
+  </dialog>
 </div>
+<div id="toast" role="status"></div>
+<div id="updateNotice" role="status" hidden><span>Hay una versión nueva de la agenda.</span><button type="button" class="btn" id="updateNow">Actualizar</button></div>
+<p class="sr-only" id="syncAnnouncement" role="status"></p>
 
-<script>
-/* ---------- navigation ---------- */
-function goTo(name){
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById('screen-' + name).classList.add('active');
-}
-
-/* ---------- calendar state ---------- */
-const MONTHS = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
-const today = new Date();
-let curYear = today.getFullYear(), curMonth = today.getMonth();
-
-function loadData(key, fallback){
-  try {
-    return JSON.parse(localStorage.getItem('agenda.' + key)) ?? fallback;
-  } catch {
-    return fallback;
-  }
-}
-function storeData(key, value){
-  try {
-    localStorage.setItem('agenda.' + key, JSON.stringify(value, (name, item) => name === 'el' ? undefined : item));
-    return true;
-  } catch {
-    alert('No se han podido guardar los cambios. Comprueba el espacio disponible y los permisos de almacenamiento.');
-    return false;
-  }
-}
-let events = loadData('events', {});
-
-// Festivos de ámbito común en los calendarios laborales del BOE 2026 y 2027.
-const HOLIDAYS = {
-  2026: new Set(['1-1', '1-6', '4-3', '5-1', '8-15', '10-12', '12-8', '12-25']),
-  2027: new Set(['1-1', '1-6', '3-26', '5-1', '10-12', '11-1', '12-6', '12-8', '12-25']),
-};
-
-const calOptions = document.getElementById('calOptions');
-const monthPicker = document.getElementById('monthPicker');
-const yearPicker = document.getElementById('yearPicker');
-let activePicker = null;
-
-function capitalize(text){
-  return text[0].toUpperCase() + text.slice(1);
-}
-
-function closeCalOptions(restoreFocus = false){
-  if(!activePicker) return;
-  activePicker.setAttribute('aria-expanded', 'false');
-  if(restoreFocus) activePicker.focus();
-  calOptions.hidden = true;
-  activePicker = null;
-}
-
-function toggleCalOptions(picker, label, choices, selected, select){
-  const wasOpen = activePicker === picker;
-  closeCalOptions();
-  if(wasOpen) return;
-  activePicker = picker;
-  picker.setAttribute('aria-expanded', 'true');
-  calOptions.setAttribute('aria-label', label);
-  calOptions.replaceChildren();
-  let selectedButton;
-  for(const [value, text] of choices){
-    const option = document.createElement('button');
-    option.type = 'button';
-    option.textContent = text;
-    option.setAttribute('aria-pressed', String(value === selected));
-    option.onclick = ()=>{
-      select(value);
-      renderCalendar();
-      closeCalOptions(true);
-    };
-    calOptions.appendChild(option);
-    if(value === selected) selectedButton = option;
-  }
-  calOptions.hidden = false;
-  selectedButton?.focus();
-}
-
-monthPicker.onclick = ()=>toggleCalOptions(
-  monthPicker, 'Elegir mes', MONTHS.map((month, index)=>[index, capitalize(month)]),
-  curMonth, month=>{ curMonth = month; }
-);
-const MIN_YEAR = 1;
-const MAX_YEAR = 9999;
-
-yearPicker.onclick = ()=>{
-  const start = Math.max(MIN_YEAR, Math.min(curYear - 4, MAX_YEAR - 8));
-  const years = Array.from({length:9}, (_, index)=>[start + index, start + index]);
-  const selectYear = year=>{ curYear = year; };
-  toggleCalOptions(yearPicker, 'Elegir año', years, curYear, selectYear);
-  if(calOptions.hidden) return;
-
-  const form = document.createElement('form');
-  form.className = 'year-search';
-  const label = document.createElement('label');
-  label.htmlFor = 'yearInput';
-  label.textContent = 'Ir a un año (1–9999)';
-  const input = document.createElement('input');
-  input.id = 'yearInput';
-  input.type = 'number';
-  input.inputMode = 'numeric';
-  input.min = MIN_YEAR;
-  input.max = MAX_YEAR;
-  input.step = 1;
-  input.required = true;
-  input.value = curYear;
-  const submit = document.createElement('button');
-  submit.type = 'submit';
-  submit.textContent = 'Ir';
-  form.append(label, input, submit);
-  form.onsubmit = event=>{
-    event.preventDefault();
-    selectYear(input.valueAsNumber);
-    renderCalendar();
-    closeCalOptions(true);
-  };
-  calOptions.prepend(form);
-  input.focus();
-  input.select();
-};
-document.addEventListener('click', event=>{
-  if(activePicker && !activePicker.contains(event.target) && !calOptions.contains(event.target)){
-    closeCalOptions();
-  }
-});
-document.addEventListener('keydown', event=>{
-  if(event.key === 'Escape') closeCalOptions(true);
-});
-
-function calendarDate(year, month, day){
-  const date = new Date(0);
-  date.setHours(12, 0, 0, 0);
-  date.setFullYear(year, month, day);
-  return date;
-}
-
-function renderCalendar(){
-  document.getElementById('monthName').textContent = capitalize(MONTHS[curMonth]);
-  document.getElementById('yearLabel').textContent = curYear;
-  const grid = document.getElementById('daysGrid');
-  grid.innerHTML = '';
-
-  const firstDay = calendarDate(curYear, curMonth, 1);
-  let startOffset = firstDay.getDay() - 1;
-  if(startOffset < 0) startOffset = 6;
-  const daysInMonth = calendarDate(curYear, curMonth + 1, 0).getDate();
-  const daysInPrev = calendarDate(curYear, curMonth, 0).getDate();
-
-  const today = new Date();
-  const cells = [];
-  for(let i=startOffset; i>0; i--) cells.push({d: daysInPrev - i + 1, outside:true});
-  for(let d=1; d<=daysInMonth; d++) cells.push({d, outside:false});
-  let nd = 1;
-  while(cells.length % 7 !== 0 || cells.length < 42) cells.push({d: nd++, outside:true});
-
-  cells.forEach((c, index)=>{
-    const div = document.createElement('button');
-    div.type = 'button';
-    div.disabled = c.outside;
-    div.className = 'day-cell' + (c.outside ? ' outside' : '');
-    const key = curYear + '-' + curMonth + '-' + c.d;
-    const isToday = !c.outside && curYear===today.getFullYear() && curMonth===today.getMonth() && c.d===today.getDate();
-    const isHoliday = !c.outside && HOLIDAYS[curYear]?.has((curMonth + 1) + '-' + c.d);
-    if(!c.outside && (index % 7 >= 5 || isHoliday)) div.classList.add('day-off');
-    if(isHoliday) div.title = 'Festivo nacional';
-    if(isToday){
-      div.classList.add('today');
-      div.setAttribute('aria-current', 'date');
-    }
-
-    const num = document.createElement('div');
-    num.className = 'day-num';
-    num.textContent = c.d;
-    div.appendChild(num);
-
-    if(!c.outside && events[key]){
-      events[key].slice(0,2).forEach(ev=>{
-        const tag = document.createElement('div');
-        tag.className = 'day-tag tag-' + ev.color;
-        tag.textContent = ev.label;
-        div.appendChild(tag);
-      });
-    }
-    if(!c.outside){
-      div.onclick = ()=>openDay(curYear, curMonth, c.d);
-    }
-    grid.appendChild(div);
-  });
-}
-
-function openDay(y, m, d){
-  document.getElementById('daySub').textContent = MONTHS[m][0].toUpperCase()+MONTHS[m].slice(1) + ' ' + y;
-  const date = calendarDate(y, m, d);
-  const wk = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'][date.getDay()];
-  document.getElementById('dayTitle').textContent = wk.charAt(0).toUpperCase()+wk.slice(1) + ' ' + d;
-  window._curDayKey = y+'-'+m+'-'+d;
-  renderDayList();
-  goTo('day');
-}
-
-function renderDayList(){
-  const list = document.getElementById('dayList');
-  list.innerHTML = '';
-  const items = events[window._curDayKey] || [];
-  if(items.length === 0){
-    list.innerHTML = '<div class="day-empty">Nada por aquí todavía. Añade tu primera tarea o evento.</div>';
-    return;
-  }
-  items.forEach((it, idx)=>{
-    const row = document.createElement('div');
-    row.className = 'day-item' + (it.color==='green' ? ' green' : '');
-    row.innerHTML = '<div class="time"></div><div class="label"></div><button class="del" type="button" aria-label="Eliminar">Eliminar</button>';
-    row.querySelector('.time').textContent = it.time || '';
-    row.querySelector('.label').textContent = it.label;
-    row.querySelector('button').onclick = () => delDayItem(idx);
-    list.appendChild(row);
-  });
-}
-function addDayItem(){
-  const text = document.getElementById('newItemText');
-  const color = document.getElementById('newItemColor').value;
-  if(!text.value.trim()) return;
-  const now = new Date();
-  const time = now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0');
-  const key = window._curDayKey;
-  const next = {...events, [key]: [...(events[key] || []), {time, label:text.value.trim(), color}]};
-  if(!storeData('events', next)) return;
-  events = next;
-  text.value = '';
-  renderDayList();
-  renderCalendar();
-}
-function delDayItem(idx){
-  const key = window._curDayKey;
-  const next = {...events, [key]: events[key].filter((_, index) => index !== idx)};
-  if(!storeData('events', next)) return;
-  events = next;
-  renderDayList();
-  renderCalendar();
-}
-renderCalendar();
-
-/* ---------- NOTAS ---------- */
-let notes = loadData('notes', []);
-let noteIdCounter = notes.reduce((highest, note) => Math.max(highest, note.id), 0) + 1;
-let currentNote = null;
-
-function renderNotasGrid(){
-  const grid = document.getElementById('notasGrid');
-  grid.innerHTML = '';
-  if(notes.length === 0){
-    grid.innerHTML = '<div class="notas-empty">Todavía no tienes notas.<br>Pulsa «Nueva nota» para empezar.</div>';
-    return;
-  }
-  notes.slice().reverse().forEach(n=>{
-    const card = document.createElement('button');
-    card.type = 'button';
-    card.className = 'note-card';
-    card.onclick = ()=> openNote(n.id);
-    card.innerHTML = '<div class="note-thumb"></div><div class="note-meta"><div class="t"></div><div class="d"></div></div>';
-    const thumbnail = card.querySelector('.note-thumb');
-    thumbnail.style.background = n.bg;
-    if(n.thumb){
-      const image = document.createElement('img');
-      image.alt = '';
-      image.src = n.thumb;
-      thumbnail.appendChild(image);
-    }
-    card.querySelector('.t').textContent = n.title || 'Sin título';
-    card.querySelector('.d').textContent = n.dateLabel;
-    grid.appendChild(card);
-  });
-}
-function createNote(){
-  const n = {
-    id: noteIdCounter++, title:'', ...paperDefaults, thumb:'',
-    strokes: [], texts: [], dateLabel: new Date().toLocaleDateString('es-ES', {day:'numeric', month:'short'})
-  };
-  notes.push(n);
-  openNote(n.id);
-}
-function openNote(id){
-  currentNote = notes.find(n=>n.id===id);
-  document.getElementById('editorTitle').value = currentNote.title || '';
-  currentTool = 'pen';
-  undoStack = [];
-  redoStack = [];
-  updateUndoRedoButtons();
-  selectedStickyId = null;
-  goTo('editor');
-  requestAnimationFrame(()=>{
-    const workspace = document.getElementById('noteWorkspace');
-    workspace.scrollTo(0, 0);
-    applyToolbarDock();
-    applyPaperFormat(); setupCanvas(); applyBackground(); rebuildTextLayer(); rebuildStickiesLayer(); updateToolButtons();
-  });
-}
-function closeEditor(){ saveNote(); }
-function saveNote(silent){
-  if(!currentNote) return;
-  currentNote.title = document.getElementById('editorTitle').value;
-  commitIfFloating();
-  if(canvas && canvas.width && canvas.height){
-    const preview = document.createElement('canvas');
-    const scale = Math.min(240 / canvas.width, 160 / canvas.height, 1);
-    preview.width = Math.max(1, Math.round(canvas.width * scale));
-    preview.height = Math.max(1, Math.round(canvas.height * scale));
-    preview.getContext('2d').drawImage(canvas, 0, 0, preview.width, preview.height);
-    currentNote.thumb = preview.toDataURL('image/png');
-  }
-  if(!storeData('notes', notes)) return;
-  renderNotasGrid();
-  if(!silent){
-    closeAllToolPanels();
-    goTo('notas');
-  }
-}
-
-/* ---------- canvas drawing ---------- */
-let canvas, ctx, drawing = false, currentTool = 'pen';
-const TEMPLATES = [
-  ['blank', 'En blanco'], ['lines', 'Líneas'], ['grid', 'Cuadrícula'], ['dots', 'Puntos'],
-];
-const PAPER_SIZES = {
-  a5: [559, 794], a4: [794, 1123], letter: [816, 1056], a3: [1123, 1587],
-};
-
-const CONTINUOUS_PAGE_HEIGHT = 960;
-let paperDefaults = loadData('paperDefaults', {
-  bg:'#FFFFFF', template:'blank', paperSize:'a5', orientation:'portrait',
-});
-
-function savePaperDefaults(){
-  const {bg, template, paperSize = 'auto', orientation = 'portrait'} = currentNote;
-  const defaults = {bg, template, paperSize, orientation};
-  if(!storeData('paperDefaults', defaults)) return;
-  paperDefaults = defaults;
-  document.getElementById('paperPreferenceStatus').textContent = 'Preferencias guardadas en este dispositivo.';
-}
-
-function applyPaperFormat(){
-  const sheet = document.getElementById('canvasWrap');
-  const landscape = currentNote.orientation === 'landscape';
-  if(currentNote.paperSize === 'continuous'){
-    sheet.style.width = (landscape ? 1123 : 794) + 'px';
-    currentNote.continuousHeight ||= CONTINUOUS_PAGE_HEIGHT;
-    sheet.style.height = currentNote.continuousHeight + 'px';
-    return;
-  }
-  const size = PAPER_SIZES[currentNote.paperSize];
-  if(!size){
-    sheet.style.width = '';
-    sheet.style.height = '';
-    return;
-  }
-  const [width, height] = size;
-  sheet.style.width = (landscape ? height : width) + 'px';
-  sheet.style.height = (landscape ? width : height) + 'px';
-}
-
-function layoutDrawingCanvas(){
-  const sheet = document.getElementById('canvasWrap');
-  const workspace = document.getElementById('noteWorkspace');
-  const continuous = currentNote.paperSize === 'continuous';
-  const visibleTop = Math.max(0, workspace.scrollTop - sheet.offsetTop);
-  if(continuous && visibleTop + workspace.clientHeight + 180 > currentNote.continuousHeight){
-    const needed = visibleTop + workspace.clientHeight + 180;
-    currentNote.continuousHeight = Math.ceil(needed / CONTINUOUS_PAGE_HEIGHT) * CONTINUOUS_PAGE_HEIGHT;
-    sheet.style.height = currentNote.continuousHeight + 'px';
-  }
-  const top = continuous ? visibleTop : 0;
-  const width = sheet.clientWidth;
-  const height = continuous ? Math.min(sheet.clientHeight - top, workspace.clientHeight) : sheet.clientHeight;
-  if(canvas.width !== width * 2) canvas.width = width * 2;
-  if(canvas.height !== height * 2) canvas.height = height * 2;
-  canvas.style.width = width + 'px';
-  canvas.style.height = height + 'px';
-  canvas.style.top = top + 'px';
-  ctx.setTransform(2, 0, 0, 2, 0, -top * 2);
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-}
-
-function changePaperFormat(){
-  commitIfFloating();
-  currentNote.paperSize = document.getElementById('paperSize').value;
-  currentNote.orientation = document.getElementById('paperOrientation').value;
-  document.getElementById('paperOrientation').disabled = currentNote.paperSize === 'auto';
-  applyPaperFormat();
-  setupCanvas();
-  redrawStrokes();
-}
-
-const PEN_TYPES = [
-  {id:'lapiz', label:'Lápiz', width:1.6, alpha:0.75},
-  {id:'boli', label:'Bolígrafo', width:2.6, alpha:1},
-  {id:'pincel', label:'Pincel', width:8, alpha:0.9}
-];
-const STICKY_TAB_COLORS = ['#FFD166','#FF8FA3','#8ECDDD','#B8E986','#C9A7EB'];
-const STICKY_SQUARE_COLORS = ['#FFF59D','#FFAB91','#A5D6A7','#90CAF9','#F48FB1'];
-
-let currentPenType = 'boli';
-let currentPenColor = '#14171C';
-let currentPenWidth = 2.6;
-let currentPenAlpha = 1;
-let currentHLColor = '#FFF176';
-let currentTabColor = STICKY_TAB_COLORS[0];
-let currentSquareColor = STICKY_SQUARE_COLORS[0];
-let selectedStickyId = null;
-
-// selection/move tool state
-let selMode = 'idle'; // idle | drawing | dragging | floating
-let selStart = null, selBox = null, dragAnchor = null;
-let floatingDX = 0, floatingDY = 0;
-let liftedStrokeRefs = [], liftedTextRefs = [];
-
-// undo/redo
-let undoStack = [], redoStack = [];
-function snapshotState(){
-  return JSON.stringify({
-    strokes: currentNote.strokes,
-    texts: (currentNote.texts||[]).map(t=>({x:t.x,y:t.y,text:t.text})),
-    stickies: (currentNote.stickies||[]).map(s=>({id:s.id,type:s.type,x:s.x,y:s.y,w:s.w,h:s.h,color:s.color,text:s.text}))
-  });
-}
-function pushUndoSnapshot(){
-  undoStack.push(snapshotState());
-  if(undoStack.length>40) undoStack.shift();
-  redoStack = [];
-  updateUndoRedoButtons();
-}
-function restoreSnapshot(json){
-  const data = JSON.parse(json);
-  currentNote.strokes = data.strokes;
-  currentNote.texts = data.texts;
-  currentNote.stickies = data.stickies;
-  liftedStrokeRefs = []; liftedTextRefs = []; selMode = 'idle'; selBox = null;
-  redrawStrokes(); rebuildTextLayer(); rebuildStickiesLayer(); renderSelOverlay();
-}
-function doUndo(){
-  if(!undoStack.length) return;
-  redoStack.push(snapshotState());
-  restoreSnapshot(undoStack.pop());
-  updateUndoRedoButtons();
-}
-function doRedo(){
-  if(!redoStack.length) return;
-  undoStack.push(snapshotState());
-  restoreSnapshot(redoStack.pop());
-  updateUndoRedoButtons();
-}
-function updateUndoRedoButtons(){
-  const u = document.getElementById('btnUndo'), r = document.getElementById('btnRedo');
-  if(u) u.style.opacity = undoStack.length ? '1' : '.35';
-  if(r) r.style.opacity = redoStack.length ? '1' : '.35';
-}
-
-function setupCanvas(){
-  canvas = document.getElementById('noteCanvas');
-  ctx = canvas.getContext('2d');
-  layoutDrawingCanvas();
-  selMode = 'idle'; selBox = null; liftedStrokeRefs = []; liftedTextRefs = []; floatingDX = 0; floatingDY = 0;
-  renderSelOverlay();
-
-  const workspace = document.getElementById('noteWorkspace');
-  let panStart = null;
-  canvas.onpointerdown = e=>{
-    if(currentTool === 'pan'){
-      if(e.pointerType === 'mouse' && e.button === 0){
-        panStart = {x:e.clientX, y:e.clientY, left:workspace.scrollLeft, top:workspace.scrollTop};
-        canvas.setPointerCapture(e.pointerId);
-      }
-      return;
-    }
-    if(selectedStickyId) deselectStickies();
-    const p = getPos(e);
-    if(currentTool === 'text' || currentTool === 'posittab' || currentTool === 'positsquare') return;
-    if(currentTool === 'select'){ handleSelectDown(p); return; }
-    drawing = true;
-    pushUndoSnapshot();
-    let strokeObj;
-    if(currentTool === 'highlighter'){
-      strokeObj = {tool:'highlighter', color: currentHLColor, width:16, alpha:0.38, points:[p]};
-    } else if(currentTool === 'eraser'){
-      strokeObj = {tool:'eraser', width:24, points:[p]};
-    } else {
-      strokeObj = {tool:'pen', color: currentPenColor, width: currentPenWidth, alpha: currentPenAlpha, points:[p]};
-    }
-    currentNote.strokes.push(strokeObj);
-    canvas.setPointerCapture(e.pointerId);
-    redrawStrokes();
-  };
-  canvas.onpointermove = e=>{
-    if(panStart){
-      workspace.scrollLeft = panStart.left + panStart.x - e.clientX;
-      workspace.scrollTop = panStart.top + panStart.y - e.clientY;
-      return;
-    }
-    const p = getPos(e);
-    if(currentTool === 'select'){ handleSelectMove(p); return; }
-    if(!drawing) return;
-    currentNote.strokes[currentNote.strokes.length-1].points.push(p);
-    redrawStrokes();
-  };
-  canvas.onpointerup = e=>{
-    panStart = null;
-    if(currentTool === 'select'){ handleSelectUp(); return; }
-    drawing = false;
-  };
-  canvas.onpointercancel = canvas.onpointerup;
-  canvas.onpointerleave = ()=>{ if(currentTool !== 'select') drawing = false; };
-  canvas.onclick = e=>{
-    const wrap = document.getElementById('canvasWrap').getBoundingClientRect();
-    const x = e.clientX - wrap.left, y = e.clientY - wrap.top;
-    if(currentTool === 'text'){ pushUndoSnapshot(); addTextBox(x,y,''); }
-    else if(currentTool === 'posittab'){ addSticky('tab', x, y); }
-    else if(currentTool === 'positsquare'){ addSticky('square', x, y); }
-  };
-}
-function getPos(e){ const r = document.getElementById('canvasWrap').getBoundingClientRect(); return {x: e.clientX - r.left, y: e.clientY - r.top}; }
-
-function drawStroke(s, dx, dy){
-  ctx.save();
-  if(s.tool === 'eraser'){
-    ctx.globalCompositeOperation = 'destination-out';
-    ctx.globalAlpha = 1;
-    ctx.strokeStyle = 'rgba(0,0,0,1)';
-    ctx.fillStyle = 'rgba(0,0,0,1)';
-    ctx.lineWidth = s.width;
-  } else {
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.globalAlpha = s.alpha !== undefined ? s.alpha : 1;
-    ctx.strokeStyle = s.color || '#14171C';
-    ctx.fillStyle = s.color || '#14171C';
-    ctx.lineWidth = s.width || 2.6;
-  }
-  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  const pts = s.points;
-  if(pts.length < 2){
-    if(pts.length === 1){
-      ctx.beginPath();
-      ctx.arc(pts[0].x+dx, pts[0].y+dy, (s.width||2.6)/2, 0, Math.PI*2);
-      ctx.fill();
-    }
-    ctx.restore();
-    return;
-  }
-  ctx.beginPath();
-  ctx.moveTo(pts[0].x+dx, pts[0].y+dy);
-  pts.forEach(p=> ctx.lineTo(p.x+dx, p.y+dy));
-  ctx.stroke();
-  ctx.restore();
-}
-function redrawStrokes(){
-  // clearRect only wipes the drawing layer (transparent canvas);
-  // the paper color and template live underneath as CSS, so they're never touched.
-  ctx.save();
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.restore();
-  currentNote.strokes.forEach(s=>{
-    const lifted = liftedStrokeRefs.includes(s);
-    drawStroke(s, lifted ? floatingDX : 0, lifted ? floatingDY : 0);
-  });
-}
-function clearCanvas(){
-  // Only wipes drawing + text + stickies. Background color and template are locked and stay untouched.
-  pushUndoSnapshot();
-  currentNote.strokes = [];
-  currentNote.texts = [];
-  currentNote.stickies = [];
-  liftedStrokeRefs = []; liftedTextRefs = [];
-  selMode = 'idle'; selBox = null; floatingDX = 0; floatingDY = 0;
-  redrawStrokes();
-  rebuildTextLayer();
-  rebuildStickiesLayer();
-  renderSelOverlay();
-}
-function commitIfFloating(){
-  if(selMode === 'floating' || selMode === 'dragging'){ commitFloatingSelection(); selMode = 'idle'; }
-}
-function setTool(t){
-  if(t === 'eraser' && (selMode === 'floating' || selMode === 'dragging')){
-    pushUndoSnapshot();
-    deleteFloatingSelection();
-  } else {
-    commitIfFloating();
-  }
-  currentTool = t;
-  closeAllToolPanels();
-  updateToolButtons();
-}
-function updateToolButtons(){
-  document.getElementById('noteWorkspace').classList.toggle('is-panning', currentTool === 'pan');
-  ['pen','highlighter','eraser','text','select','posittab','positsquare','pan'].forEach(id=>{
-    const btn = document.getElementById('tool-'+id);
-    if(!btn) return;
-    const isOn = id === currentTool;
-    btn.classList.toggle('on', isOn);
-    btn.setAttribute('aria-pressed', String(isOn));
-  });
-  document.querySelector('#tool-pen use').setAttribute('href', '#icon-' + currentPenType);
-  const pd = document.getElementById('penColorDot'); if(pd) pd.style.background = currentPenColor;
-  const hd = document.getElementById('hlColorDot'); if(hd) hd.style.background = currentHLColor;
-  const td = document.getElementById('tabColorDot'); if(td) td.style.background = currentTabColor;
-  const sd = document.getElementById('squareColorDot'); if(sd) sd.style.background = currentSquareColor;
-}
-function selectPenTool(){ setTool('pen'); }
-function selectHighlighterTool(){ setTool('highlighter'); }
-function selectSelectTool(){ setTool('select'); }
-function selectPositTabTool(){ setTool('posittab'); }
-function selectPositSquareTool(){ setTool('positsquare'); }
-
-/* ---------- pen / highlighter / posit option panels ---------- */
-function closeAllToolPanels(){
-  ['penPanel','highlighterPanel','stylePanel','positTabPanel','positSquarePanel','colorPickerPanel'].forEach(id=>{
-    document.getElementById(id).classList.remove('open');
-  });
-}
-function openPenPanel(){ buildPenPanel(); closeAllToolPanels(); document.getElementById('penPanel').classList.add('open'); }
-function closePenPanel(){ document.getElementById('penPanel').classList.remove('open'); }
-function updatePenChip(){
-  document.getElementById('penChipSwatch').style.background = currentPenColor;
-  document.getElementById('penChipHex').textContent = currentPenColor.toUpperCase();
-  const pd = document.getElementById('penColorDot'); if(pd) pd.style.background = currentPenColor;
-}
-function updatePenPreview(){
-  const el = document.getElementById('penWidthPreview');
-  const size = Math.max(6, Math.min(34, currentPenWidth*1.6));
-  el.style.width = size+'px'; el.style.height = size+'px';
-  el.style.background = currentPenColor; el.style.opacity = currentPenAlpha;
-}
-function buildPenPanel(){
-  const tr = document.getElementById('penTypeRow');
-  tr.innerHTML = '';
-  PEN_TYPES.forEach(pt=>{
-    const d = document.createElement('button');
-    d.type = 'button';
-    d.className = 'type-opt' + (currentPenType===pt.id ? ' active' : '');
-    d.title = pt.label;
-    d.setAttribute('aria-label', pt.label);
-    d.setAttribute('aria-pressed', String(currentPenType === pt.id));
-    const icon = document.querySelector('#tool-pen svg').cloneNode(true);
-    icon.querySelector('use').setAttribute('href', '#icon-' + pt.id);
-    d.appendChild(icon);
-    d.onclick = ()=>{
-      commitIfFloating(); currentPenType = pt.id; currentPenWidth = pt.width; currentPenAlpha = pt.alpha;
-      currentTool='pen'; updateToolButtons(); buildPenPanel();
-    };
-    tr.appendChild(d);
-  });
-  document.getElementById('penWidthSlider').value = currentPenWidth;
-  document.getElementById('penAlphaSlider').value = Math.round(currentPenAlpha*100);
-  document.getElementById('penAlphaValue').textContent = Math.round(currentPenAlpha*100)+'%';
-  updatePenChip();
-  updatePenPreview();
-}
-function openHighlighterPanel(){ buildHLPanel(); closeAllToolPanels(); document.getElementById('highlighterPanel').classList.add('open'); }
-function closeHighlighterPanel(){ document.getElementById('highlighterPanel').classList.remove('open'); }
-function updateHLChip(){
-  document.getElementById('hlChipSwatch').style.background = currentHLColor;
-  document.getElementById('hlChipHex').textContent = currentHLColor.toUpperCase();
-  const hd = document.getElementById('hlColorDot'); if(hd) hd.style.background = currentHLColor;
-}
-function buildHLPanel(){ updateHLChip(); }
-
-function openPositTabPanel(){ buildTabPanel(); closeAllToolPanels(); document.getElementById('positTabPanel').classList.add('open'); }
-function closePositTabPanel(){ document.getElementById('positTabPanel').classList.remove('open'); }
-function updateChip(prefix, color){
-  const sw = document.getElementById(prefix+'ChipSwatch');
-  const hx = document.getElementById(prefix+'ChipHex');
-  if(sw) sw.style.background = color;
-  if(hx) hx.textContent = color.toUpperCase();
-}
-function buildTabPanel(){
-  const cr = document.getElementById('tabColorRow'); cr.innerHTML = '';
-  STICKY_TAB_COLORS.forEach(c=>{
-    const d = document.createElement('div');
-    d.className = 'swatch' + (currentTabColor===c ? ' active' : '');
-    d.style.background = c;
-    d.onclick = ()=>{ commitIfFloating(); currentTabColor = c; currentTool='posittab'; updateToolButtons(); buildTabPanel(); };
-    cr.appendChild(d);
-  });
-  updateChip('tab', currentTabColor);
-}
-function openPositSquarePanel(){ buildSquarePanel(); closeAllToolPanels(); document.getElementById('positSquarePanel').classList.add('open'); }
-function closePositSquarePanel(){ document.getElementById('positSquarePanel').classList.remove('open'); }
-function buildSquarePanel(){
-  const cr = document.getElementById('squareColorRow'); cr.innerHTML = '';
-  STICKY_SQUARE_COLORS.forEach(c=>{
-    const d = document.createElement('div');
-    d.className = 'swatch' + (currentSquareColor===c ? ' active' : '');
-    d.style.background = c;
-    d.onclick = ()=>{ commitIfFloating(); currentSquareColor = c; currentTool='positsquare'; updateToolButtons(); buildSquarePanel(); };
-    cr.appendChild(d);
-  });
-  updateChip('square', currentSquareColor);
-}
-
-/* ---------- full color picker ---------- */
-let cpTarget = 'pen', cpHue = 0, cpSat = 0, cpVal = 0;
-function hexToRgb(hex){
-  hex = hex.replace('#','');
-  if(hex.length===3) hex = hex.split('').map(c=>c+c).join('');
-  const num = parseInt(hex,16);
-  return { r:(num>>16)&255, g:(num>>8)&255, b:num&255 };
-}
-function rgbToHex(r,g,b){ return '#' + [r,g,b].map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,'0')).join('').toUpperCase(); }
-function rgbToHsv(r,g,b){
-  r/=255; g/=255; b/=255;
-  const max=Math.max(r,g,b), min=Math.min(r,g,b), d=max-min;
-  let h=0;
-  if(d!==0){
-    if(max===r) h = 60*(((g-b)/d)%6);
-    else if(max===g) h = 60*((b-r)/d+2);
-    else h = 60*((r-g)/d+4);
-  }
-  if(h<0) h+=360;
-  return { h, s: max===0?0:d/max, v: max };
-}
-function hsvToRgb(h,s,v){
-  const c=v*s, x=c*(1-Math.abs((h/60)%2-1)), m=v-c;
-  let r=0,g=0,b=0;
-  if(h<60){r=c;g=x;b=0;} else if(h<120){r=x;g=c;b=0;} else if(h<180){r=0;g=c;b=x;}
-  else if(h<240){r=0;g=x;b=c;} else if(h<300){r=x;g=0;b=c;} else {r=c;g=0;b=x;}
-  return { r:(r+m)*255, g:(g+m)*255, b:(b+m)*255 };
-}
-function drawColorSquare(hue){
-  const cv = document.getElementById('cpSquare');
-  const c = cv.getContext('2d');
-  const w = cv.width, h = cv.height;
-  const hc = hsvToRgb(hue,1,1);
-  const hueColor = 'rgb('+Math.round(hc.r)+','+Math.round(hc.g)+','+Math.round(hc.b)+')';
-  c.clearRect(0,0,w,h);
-  const satGrad = c.createLinearGradient(0,0,w,0);
-  satGrad.addColorStop(0,'#fff'); satGrad.addColorStop(1,hueColor);
-  c.fillStyle = satGrad; c.fillRect(0,0,w,h);
-  const valGrad = c.createLinearGradient(0,0,0,h);
-  valGrad.addColorStop(0,'rgba(0,0,0,0)'); valGrad.addColorStop(1,'#000');
-  c.fillStyle = valGrad; c.fillRect(0,0,w,h);
-}
-function updateCpThumb(){
-  const cv = document.getElementById('cpSquare');
-  const thumb = document.getElementById('cpSquareThumb');
-  thumb.style.left = (cpSat*cv.clientWidth)+'px';
-  thumb.style.top = ((1-cpVal)*cv.clientHeight)+'px';
-  const rgb = hsvToRgb(cpHue,cpSat,cpVal);
-  thumb.style.background = rgbToHex(rgb.r,rgb.g,rgb.b);
-}
-function updateCpRgbFields(r,g,b){
-  document.getElementById('cpR').value = Math.round(r);
-  document.getElementById('cpG').value = Math.round(g);
-  document.getElementById('cpB').value = Math.round(b);
-}
-function openColorPicker(target){
-  cpTarget = target;
-  const baseHex = target==='paper' ? currentNote.bg : target==='pen' ? currentPenColor : target==='highlighter' ? currentHLColor : target==='tab' ? currentTabColor : currentSquareColor;
-  const rgb = hexToRgb(baseHex);
-  const hsv = rgbToHsv(rgb.r, rgb.g, rgb.b);
-  cpHue = hsv.h; cpSat = hsv.s; cpVal = hsv.v;
-  const cv = document.getElementById('cpSquare');
-  cv.width = cv.clientWidth || 280; cv.height = 150;
-  document.getElementById('cpHue').value = Math.round(cpHue);
-  drawColorSquare(cpHue);
-  updateCpThumb();
-  updateCpRgbFields(rgb.r, rgb.g, rgb.b);
-  closeAllToolPanels();
-  document.getElementById('colorPickerPanel').classList.add('open');
-}
-function closeColorPicker(){
-  document.getElementById('colorPickerPanel').classList.remove('open');
-  if(cpTarget === 'paper') openPanel();
-}
-function applyPickedColor(){
-  const r = +document.getElementById('cpR').value || 0;
-  const g = +document.getElementById('cpG').value || 0;
-  const b = +document.getElementById('cpB').value || 0;
-  const hex = rgbToHex(r,g,b);
-  if(cpTarget === 'paper'){
-    currentNote.bg = hex;
-    applyBackground();
-    closeColorPicker();
-    return;
-  }
-  if(cpTarget === 'pen'){ currentPenColor = hex; currentTool = 'pen'; updateToolButtons(); }
-  else if(cpTarget === 'highlighter'){ currentHLColor = hex; currentTool = 'highlighter'; updateToolButtons(); }
-  else if(cpTarget === 'tab'){ currentTabColor = hex; currentTool = 'posittab'; updateToolButtons(); }
-  else { currentSquareColor = hex; currentTool = 'positsquare'; updateToolButtons(); }
-  closeColorPicker();
-  if(cpTarget === 'pen') openPenPanel();
-  else if(cpTarget === 'highlighter') openHighlighterPanel();
-  else if(cpTarget === 'tab') openPositTabPanel();
-  else openPositSquarePanel();
-}
-function initColorPicker(){
-  const cv = document.getElementById('cpSquare');
-  let cpDragging = false;
-  function pick(e){
-    const rect = cv.getBoundingClientRect();
-    let x = (e.clientX - rect.left) / rect.width;
-    let y = (e.clientY - rect.top) / rect.height;
-    x = Math.min(1, Math.max(0, x)); y = Math.min(1, Math.max(0, y));
-    cpSat = x; cpVal = 1 - y;
-    updateCpThumb();
-    const rgb = hsvToRgb(cpHue, cpSat, cpVal);
-    updateCpRgbFields(rgb.r, rgb.g, rgb.b);
-  }
-  cv.onpointerdown = e=>{ cpDragging = true; pick(e); cv.setPointerCapture(e.pointerId); };
-  cv.onpointermove = e=>{ if(cpDragging) pick(e); };
-  cv.onpointerup = cv.onpointercancel = ()=>{ cpDragging = false; };
-  document.getElementById('cpHue').oninput = e=>{
-    cpHue = parseFloat(e.target.value);
-    drawColorSquare(cpHue);
-    updateCpThumb();
-    const rgb = hsvToRgb(cpHue, cpSat, cpVal);
-    updateCpRgbFields(rgb.r, rgb.g, rgb.b);
-  };
-  ['cpR','cpG','cpB'].forEach(id=>{
-    document.getElementById(id).oninput = ()=>{
-      const r = +document.getElementById('cpR').value || 0;
-      const g = +document.getElementById('cpG').value || 0;
-      const b = +document.getElementById('cpB').value || 0;
-      const hsv = rgbToHsv(r,g,b);
-      cpHue = hsv.h; cpSat = hsv.s; cpVal = hsv.v;
-      document.getElementById('cpHue').value = Math.round(cpHue);
-      drawColorSquare(cpHue);
-      updateCpThumb();
-    };
-  });
-  document.getElementById('cpEyedrop').onclick = async ()=>{
-    if(!window.EyeDropper){ alert('El cuentagotas no está disponible en este navegador.'); return; }
-    try{
-      const result = await new EyeDropper().open();
-      const rgb = hexToRgb(result.sRGBHex);
-      const hsv = rgbToHsv(rgb.r, rgb.g, rgb.b);
-      cpHue = hsv.h; cpSat = hsv.s; cpVal = hsv.v;
-      document.getElementById('cpHue').value = Math.round(cpHue);
-      drawColorSquare(cpHue); updateCpThumb(); updateCpRgbFields(rgb.r, rgb.g, rgb.b);
-    }catch(err){ /* user cancelled */ }
-  };
-  document.getElementById('penWidthSlider').oninput = e=>{
-    currentPenWidth = parseFloat(e.target.value);
-    currentPenType = 'custom';
-    updatePenPreview();
-  };
-  document.getElementById('penAlphaSlider').oninput = e=>{
-    currentPenAlpha = parseFloat(e.target.value)/100;
-    document.getElementById('penAlphaValue').textContent = e.target.value+'%';
-    updatePenPreview();
-  };
-}
-
-/* ---------- posit sticky notes ---------- */
-function addSticky(type, x, y){
-  if(!currentNote.stickies) currentNote.stickies = [];
-  pushUndoSnapshot();
-  const w = type==='tab' ? 74 : 130;
-  const h = type==='tab' ? 26 : 130;
-  const rec = {
-    id: 'st'+Date.now()+Math.random().toString(36).slice(2,6), type,
-    x: x - w/2, y: y - h/2, w, h,
-    color: type==='tab' ? currentTabColor : currentSquareColor, text:''
-  };
-  currentNote.stickies.push(rec);
-  renderSticky(rec);
-  selectSticky(rec.id);
-}
-function selectSticky(id){
-  selectedStickyId = id;
-  document.querySelectorAll('.sticky').forEach(el=> el.classList.toggle('selected', el.dataset.stickyId === id));
-}
-function deselectStickies(){
-  selectedStickyId = null;
-  document.querySelectorAll('.sticky').forEach(el=> el.classList.remove('selected'));
-}
-function renderSticky(rec){
-  const layer = document.getElementById('stickiesLayer');
-  const el = document.createElement('div');
-  el.className = 'sticky sticky-' + rec.type + (rec.id === selectedStickyId ? ' selected' : '');
-  el.dataset.stickyId = rec.id;
-  el.style.left = rec.x+'px'; el.style.top = rec.y+'px';
-  el.style.width = rec.w+'px'; el.style.height = rec.h+'px';
-  el.style.background = rec.color;
-  el.innerHTML = '<button type="button" class="sticky-del">Eliminar</button>' + (rec.type==='square' ? '<div class="sticky-text" contenteditable="true"></div>' : '') + '<div class="sticky-resize"></div>';
-  rec.el = el;
-  if(rec.type === 'square'){
-    const txt = el.querySelector('.sticky-text');
-    txt.textContent = rec.text || '';
-    txt.onfocus = ()=>{ selectSticky(rec.id); pushUndoSnapshot(); };
-    txt.oninput = ()=> rec.text = txt.textContent;
-    txt.onpointerdown = ev => ev.stopPropagation();
-  }
-  el.querySelector('.sticky-del').onclick = ev=>{ ev.stopPropagation(); pushUndoSnapshot(); removeSticky(rec); };
-
-  // drag to move
-  let dragging = false, startX=0, startY=0, origX=0, origY=0, moved=false;
-  el.onpointerdown = ev=>{
-    if(ev.target.classList.contains('sticky-text') || ev.target.classList.contains('sticky-del') || ev.target.classList.contains('sticky-resize')) return;
-    ev.stopPropagation();
-    if(currentTool === 'eraser'){
-      pushUndoSnapshot(); removeSticky(rec);
-      if(selectedStickyId === rec.id) selectedStickyId = null;
-      return;
-    }
-    selectSticky(rec.id);
-    dragging = true; moved = false; el.classList.add('dragging');
-    startX = ev.clientX; startY = ev.clientY; origX = rec.x; origY = rec.y;
-    el.setPointerCapture(ev.pointerId);
-  };
-  el.onpointermove = ev=>{
-    if(!dragging) return;
-    if(!moved){ pushUndoSnapshot(); moved = true; }
-    rec.x = origX + (ev.clientX - startX);
-    rec.y = origY + (ev.clientY - startY);
-    el.style.left = rec.x+'px'; el.style.top = rec.y+'px';
-  };
-  el.onpointerup = ()=>{ dragging = false; el.classList.remove('dragging'); };
-  el.onpointerleave = ()=>{ if(dragging){ dragging=false; el.classList.remove('dragging'); } };
-
-  // resize handle (width + height)
-  const resizeHandle = el.querySelector('.sticky-resize');
-  let resizing = false, rStartX=0, rStartY=0, rOrigW=0, rOrigH=0;
-  const minW = rec.type==='tab' ? 40 : 60, minH = rec.type==='tab' ? 18 : 60;
-  resizeHandle.onpointerdown = ev=>{
-    ev.stopPropagation();
-    selectSticky(rec.id);
-    resizing = true; rStartX = ev.clientX; rStartY = ev.clientY; rOrigW = rec.w; rOrigH = rec.h;
-    pushUndoSnapshot();
-    resizeHandle.setPointerCapture(ev.pointerId);
-  };
-  resizeHandle.onpointermove = ev=>{
-    if(!resizing) return;
-    rec.w = Math.max(minW, rOrigW + (ev.clientX - rStartX));
-    rec.h = Math.max(minH, rOrigH + (ev.clientY - rStartY));
-    el.style.width = rec.w+'px'; el.style.height = rec.h+'px';
-  };
-  resizeHandle.onpointerup = ()=>{ resizing = false; };
-  resizeHandle.onpointerleave = ()=>{ if(resizing) resizing = false; };
-
-  layer.appendChild(el);
-}
-function removeSticky(rec){
-  currentNote.stickies = (currentNote.stickies||[]).filter(s=>s.id!==rec.id);
-  if(rec.el) rec.el.remove();
-}
-function rebuildStickiesLayer(){
-  const layer = document.getElementById('stickiesLayer');
-  layer.innerHTML = '';
-  (currentNote.stickies||[]).forEach(rec=> renderSticky(rec));
-}
-
-/* ---------- delete selected sticky or floating selection with Delete/Backspace ---------- */
-document.addEventListener('keydown', e=>{
-  if(e.key !== 'Delete' && e.key !== 'Backspace') return;
-  const editorScreen = document.getElementById('screen-editor');
-  if(!editorScreen || !editorScreen.classList.contains('active')) return;
-  const ae = document.activeElement;
-  if(ae && (ae.isContentEditable || ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA')) return;
-  if(selectedStickyId){
-    const rec = (currentNote.stickies||[]).find(s=>s.id===selectedStickyId);
-    if(rec){ e.preventDefault(); pushUndoSnapshot(); removeSticky(rec); selectedStickyId = null; }
-    return;
-  }
-  if(selMode === 'floating' || selMode === 'dragging'){
-    e.preventDefault();
-    pushUndoSnapshot();
-    deleteFloatingSelection();
-  }
-});
-
-/* ---------- selection / move tool ---------- */
-function pointInBox(p, box){ return p.x>=box.x && p.x<=box.x+box.w && p.y>=box.y && p.y<=box.y+box.h; }
-function currentSelBoxDisplay(){
-  if(!selBox) return {x:0,y:0,w:0,h:0};
-  const moving = (selMode==='dragging' || selMode==='floating');
-  return { x: selBox.x + (moving?floatingDX:0), y: selBox.y + (moving?floatingDY:0), w: selBox.w, h: selBox.h };
-}
-function handleSelectDown(p){
-  if(selMode === 'floating'){
-    if(pointInBox(p, currentSelBoxDisplay())){
-      pushUndoSnapshot();
-      selMode = 'dragging';
-      dragAnchor = p;
-      return;
-    }
-    commitFloatingSelection();
-    selMode = 'idle';
-  }
-  selMode = 'drawing';
-  selStart = p;
-  selBox = {x:p.x, y:p.y, w:0, h:0};
-  renderSelOverlay();
-}
-function handleSelectMove(p){
-  if(selMode === 'drawing'){
-    selBox = { x: Math.min(selStart.x,p.x), y: Math.min(selStart.y,p.y), w: Math.abs(p.x-selStart.x), h: Math.abs(p.y-selStart.y) };
-    renderSelOverlay();
-  } else if(selMode === 'dragging'){
-    floatingDX = p.x - dragAnchor.x;
-    floatingDY = p.y - dragAnchor.y;
-    redrawStrokes();
-    liftedTextRefs.forEach(t=>{ if(t.el){ t.el.style.left=(t.x+floatingDX)+'px'; t.el.style.top=(t.y+floatingDY)+'px'; } });
-    renderSelOverlay();
-  }
-}
-function handleSelectUp(){
-  if(selMode === 'drawing'){
-    if(selBox.w < 8 || selBox.h < 8){ selMode='idle'; selBox=null; renderSelOverlay(); return; }
-    liftSelection();
-    selMode = 'floating';
-  } else if(selMode === 'dragging'){
-    selMode = 'floating';
-  }
-}
-function liftSelection(){
-  const box = selBox;
-  function inside(x,y){ return x>=box.x && x<=box.x+box.w && y>=box.y && y<=box.y+box.h; }
-  liftedStrokeRefs = currentNote.strokes.filter(s => s.points.length && s.points.every(pt=>inside(pt.x,pt.y)));
-  liftedTextRefs = (currentNote.texts||[]).filter(t => inside(t.x+10, t.y+10));
-  floatingDX = 0; floatingDY = 0;
-  renderSelOverlay();
-}
-function deleteFloatingSelection(){
-  currentNote.strokes = currentNote.strokes.filter(s=> !liftedStrokeRefs.includes(s));
-  liftedTextRefs.forEach(t=>{ if(t.el) t.el.remove(); });
-  currentNote.texts = (currentNote.texts||[]).filter(t=> !liftedTextRefs.includes(t));
-  liftedStrokeRefs = []; liftedTextRefs = [];
-  floatingDX = 0; floatingDY = 0;
-  selBox = null; selMode = 'idle';
-  redrawStrokes();
-  renderSelOverlay();
-}
-function commitFloatingSelection(){
-  liftedStrokeRefs.forEach(s=>{ s.points = s.points.map(p=>({x:p.x+floatingDX, y:p.y+floatingDY})); });
-  liftedTextRefs.forEach(t=>{
-    t.x += floatingDX; t.y += floatingDY;
-    if(t.el){ t.el.style.left=t.x+'px'; t.el.style.top=t.y+'px'; }
-  });
-  liftedStrokeRefs = []; liftedTextRefs = [];
-  floatingDX = 0; floatingDY = 0;
-  selBox = null; selMode = 'idle';
-  redrawStrokes();
-  renderSelOverlay();
-}
-function renderSelOverlay(){
-  const ov = document.getElementById('selOverlay');
-  if(!ov) return;
-  ov.innerHTML = '';
-  if(selMode === 'idle' || !selBox) return;
-  const disp = (selMode==='drawing') ? selBox : currentSelBoxDisplay();
-  const el = document.createElement('div');
-  el.className = 'sel-marquee';
-  el.style.left = disp.x+'px'; el.style.top = disp.y+'px'; el.style.width = disp.w+'px'; el.style.height = disp.h+'px';
-  ov.appendChild(el);
-  if(selMode === 'floating'){
-    const del = document.createElement('button');
-    del.type = 'button';
-    del.className = 'sel-del-btn';
-    del.textContent = 'Eliminar';
-    del.style.left = (disp.x + disp.w) + 'px';
-    del.style.top = disp.y + 'px';
-    del.title = 'Eliminar selección';
-    del.onpointerdown = ev=> ev.stopPropagation();
-    del.onclick = ()=>{ pushUndoSnapshot(); deleteFloatingSelection(); };
-    ov.appendChild(del);
-  }
-}
-function addTextBox(x, y, value){
-  const layer = document.getElementById('textLayer');
-  const box = document.createElement('div');
-  box.className = 'text-box'; box.contentEditable = 'true';
-  box.style.left = x + 'px'; box.style.top = y + 'px'; box.textContent = value;
-  const rec = {x, y, text:value, el: box};
-  box.oninput = ()=> rec.text = box.textContent;
-  layer.appendChild(box);
-  currentNote.texts.push(rec);
-  box.focus();
-}
-function rebuildTextLayer(){
-  const layer = document.getElementById('textLayer');
-  layer.innerHTML = '';
-  (currentNote.texts||[]).forEach(t=>{
-    const box = document.createElement('div');
-    box.className = 'text-box'; box.contentEditable = 'true';
-    box.style.left = t.x + 'px'; box.style.top = t.y + 'px'; box.textContent = t.text;
-    box.oninput = ()=> t.text = box.textContent;
-    t.el = box;
-    layer.appendChild(box);
-  });
-}
-const editorBody = document.getElementById('editorBody');
-const noteToolbar = document.getElementById('noteToolbar');
-const toolbarGrip = document.getElementById('toolbarGrip');
-let toolbarPrefs = loadData('noteToolbar', {dock:'top', x:12, y:12});
-
-function positionFloatingToolbar(x, y){
-  const maxX = Math.max(0, editorBody.clientWidth - noteToolbar.offsetWidth);
-  const maxY = Math.max(0, editorBody.clientHeight - noteToolbar.offsetHeight);
-  const left = Math.max(0, Math.min(x, maxX));
-  const top = Math.max(0, Math.min(y, maxY));
-  noteToolbar.style.left = left + 'px';
-  noteToolbar.style.top = top + 'px';
-  return {x:left, y:top};
-}
-
-function applyToolbarDock(){
-  const {dock, x, y} = toolbarPrefs;
-  editorBody.dataset.dock = dock;
-  noteToolbar.hidden = dock === 'hidden';
-  toolbarGrip.hidden = dock !== 'floating';
-  if(dock === 'floating') positionFloatingToolbar(x, y);
-}
-
-function changeToolbarDock(dock){
-  const next = {...toolbarPrefs, dock};
-  if(!storeData('noteToolbar', next)){
-    document.getElementById('toolbarDock').value = toolbarPrefs.dock;
-    return;
-  }
-  toolbarPrefs = next;
-  applyToolbarDock();
-  layoutDrawingCanvas();
-  redrawStrokes();
-}
-
-function rememberToolbarPosition(){
-  const next = {...toolbarPrefs, x:noteToolbar.offsetLeft, y:noteToolbar.offsetTop};
-  if(storeData('noteToolbar', next)) toolbarPrefs = next;
-}
-
-let toolbarDrag = null;
-toolbarGrip.onpointerdown = event=>{
-  if(event.button !== 0 || toolbarDrag) return;
-  toolbarDrag = {
-    id:event.pointerId, x:event.clientX, y:event.clientY,
-    left:noteToolbar.offsetLeft, top:noteToolbar.offsetTop,
-  };
-  toolbarGrip.setPointerCapture(event.pointerId);
-};
-toolbarGrip.onpointermove = event=>{
-  if(!toolbarDrag || event.pointerId !== toolbarDrag.id) return;
-  positionFloatingToolbar(
-    toolbarDrag.left + event.clientX - toolbarDrag.x,
-    toolbarDrag.top + event.clientY - toolbarDrag.y,
-  );
-};
-toolbarGrip.onpointerup = toolbarGrip.onpointercancel = event=>{
-  if(!toolbarDrag || event.pointerId !== toolbarDrag.id) return;
-  toolbarDrag = null;
-  rememberToolbarPosition();
-};
-toolbarGrip.onkeydown = event=>{
-  const directions = {ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1]};
-  if(!Object.hasOwn(directions, event.key)) return;
-  event.preventDefault();
-  const [dx, dy] = directions[event.key];
-  positionFloatingToolbar(noteToolbar.offsetLeft + dx * 12, noteToolbar.offsetTop + dy * 12);
-  rememberToolbarPosition();
-};
-
-function openPanel(){ commitIfFloating(); closeAllToolPanels(); document.getElementById('paperPreferenceStatus').textContent = ''; buildPanel(); document.getElementById('stylePanel').classList.add('open'); }
-function closePanel(){ document.getElementById('stylePanel').classList.remove('open'); }
-function buildPanel(){
-  document.getElementById('toolbarDock').value = toolbarPrefs.dock;
-  document.getElementById('paperColorPreview').style.backgroundColor = currentNote.bg;
-  document.getElementById('paperSize').value = currentNote.paperSize || 'auto';
-  const orientation = document.getElementById('paperOrientation');
-  orientation.value = currentNote.orientation || 'portrait';
-  orientation.disabled = !currentNote.paperSize || currentNote.paperSize === 'auto';
-
-  const tr = document.getElementById('templateRow');
-  tr.replaceChildren();
-  for(const [value, label] of TEMPLATES){
-    const button = document.createElement('button');
-    const selected = currentNote.template === value;
-    button.type = 'button';
-    button.className = 'template-opt' + (selected ? ' active' : '');
-    button.textContent = label;
-    button.setAttribute('aria-pressed', String(selected));
-    button.onclick = ()=>{ currentNote.template = value; applyBackground(); buildPanel(); };
-    tr.appendChild(button);
-  }
-}
-function applyBackground(){
-  const wrap = document.getElementById('canvasWrap');
-  wrap.style.background = currentNote.bg;
-  const {r, g, b} = hexToRgb(currentNote.bg);
-  const darkPaper = (r * 299 + g * 587 + b * 114) / 1000 < 128;
-  wrap.style.setProperty('--paper-ink', darkPaper ? '#fff' : 'var(--ink)');
-  const patternInk = darkPaper ? '255,255,255' : '20,23,28';
-  let bgImage = 'none';
-  if(currentNote.template === 'lines') bgImage = 'repeating-linear-gradient(to bottom, transparent, transparent 27px, rgba(' + patternInk + ',.12) 27px, rgba(' + patternInk + ',.12) 28px)';
-  if(currentNote.template === 'grid') bgImage = 'repeating-linear-gradient(to bottom, transparent, transparent 27px, rgba(' + patternInk + ',.1) 27px, rgba(' + patternInk + ',.1) 28px), repeating-linear-gradient(to right, transparent, transparent 27px, rgba(' + patternInk + ',.1) 27px, rgba(' + patternInk + ',.1) 28px)';
-  if(currentNote.template === 'dots') bgImage = 'radial-gradient(rgba(' + patternInk + ',.18) 1.2px, transparent 1.6px)';
-  wrap.style.backgroundImage = bgImage;
-  wrap.style.backgroundSize = currentNote.template === 'dots' ? '24px 24px' : 'auto';
-  redrawStrokes();
-}
-renderNotasGrid();
-updateToolButtons();
-document.addEventListener('visibilitychange', () => {
-  if(document.hidden && document.getElementById('screen-editor').classList.contains('active')) saveNote(true);
-});
-document.getElementById('noteWorkspace').addEventListener('scroll', ()=>{
-  if(!currentNote || currentNote.paperSize !== 'continuous') return;
-  if(!document.getElementById('screen-editor').classList.contains('active')) return;
-  layoutDrawingCanvas();
-  redrawStrokes();
-});
-window.addEventListener('resize', () => {
-  if(!document.getElementById('screen-editor').classList.contains('active')) return;
-  commitIfFloating();
-  applyToolbarDock();
-  setupCanvas();
-  redrawStrokes();
-});
-if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
-  navigator.serviceWorker.register('./sw.js').catch(error => console.warn('Agenda sin caché offline', error));
-}
-</script>
+<script src="./js/sync.js"></script>
+<script src="./js/core.js"></script>
+<script src="./js/calendar.js"></script>
+<script src="./js/google-calendar.js"></script>
+<script src="./js/drawing.js"></script>
+<script src="./js/notes.js"></script>
+<script src="./js/books-data.js"></script>
+<script src="./js/books.js"></script>
+<script src="./js/home.js"></script>
+<script src="./js/account.js"></script>
+<script src="./js/start.js"></script>
 </body>
 </html>

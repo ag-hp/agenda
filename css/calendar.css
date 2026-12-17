@@ -1,0 +1,76 @@
+#screen-calendario.active{ display:flex; flex-direction:column; padding:calc(26px + env(safe-area-inset-top)) clamp(14px, 3vw, 40px) 24px; }
+.cal-head{ position:relative; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:16px; }
+#calendarTitle{ display:flex; align-items:center; gap:8px; padding:0; border:0; background:none; font:inherit; color:inherit; }
+.cal-nav{ display:flex; align-items:center; gap:4px; }
+#monthPicker{ position:absolute; z-index:10; top:100%; left:0; width:min(330px, 100%); padding:16px; border-radius:20px; background:#fff; box-shadow:0 16px 50px #7d164638; }
+#monthPicker label{ display:flex; align-items:center; gap:10px; font-weight:700; }
+#monthPicker input{ flex:1; }
+.month-grid{ display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin-top:12px; }
+.month-grid button{ min-height:42px; padding:4px; border:0; border-radius:12px; background:var(--petal); font-weight:600; font-size:14px; }
+.month-grid button:hover{ background:var(--accent-tint); } .month-grid [aria-pressed="true"]{ background:var(--rose); color:#fff; }
+#googleCalendarStatus{ margin:0 0 10px; font-size:14px; color:var(--ink-soft); } #googleCalendarStatus:empty{ display:none; }
+
+.cal-body{ flex:1; min-height:0; display:grid; grid-template-columns:minmax(0, 1fr) minmax(270px, 340px); gap:28px; }
+.cal-month{ display:flex; flex-direction:column; min-height:0; }
+.weekdays{ display:grid; grid-template-columns:repeat(7, 1fr); padding-bottom:8px; text-align:center; font-weight:700; font-size:14px; color:var(--ink-soft); }
+.days-grid{ flex:1; min-height:0; display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); grid-auto-rows:minmax(0, 1fr); gap:5px; }
+.day-cell{
+  display:flex; flex-direction:column; align-items:stretch; gap:3px; min-height:0; padding:7px; overflow:hidden;
+  border:2px solid transparent; border-radius:14px; background:var(--card); text-align:left;
+}
+.day-cell.free{ background:var(--blush); }
+.day-cell.outside{ opacity:.45; }
+.day-cell:hover{ border-color:var(--candy); }
+.day-cell.selected{ border-color:var(--rose); }
+.day-num{ display:flex; align-items:center; gap:4px; font-weight:700; line-height:24px; }
+.day-num .icon{ width:17px; height:17px; color:var(--rose); }
+.day-cell.today .day-num{ align-self:flex-start; min-width:26px; justify-content:center; padding:0 7px; border-radius:20px; background:var(--rose); color:#fff; }
+.day-cell.today .icon{ color:#fff; }
+.day-tags{ display:grid; gap:2px; min-height:0; overflow:hidden; }
+.day-tag{ padding:1px 6px; border-radius:6px; font-size:12px; font-weight:600; line-height:17px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; background:var(--k-bg); color:var(--k-ink); }
+.day-tag.done{ text-decoration:line-through; opacity:.65; }
+.day-more{ font-size:12px; color:var(--ink-soft); padding-left:6px; }
+
+/* Kinds of event: five steps of pink, always paired with an icon or name. */
+.kind-pink{ --k-bg:#FFC9DB; --k-ink:#7D1646; } .kind-green{ --k-bg:#F1C6E6; --k-ink:#6A1B57; } .kind-cita{ --k-bg:#E14B84; --k-ink:#fff; --k-bg:#CF3472; }
+.kind-salud{ --k-bg:#FFD2CE; --k-ink:#8C2136; } .kind-birthday{ --k-bg:#7D1646; --k-ink:#FFE3EC; } .kind-google{ --k-bg:#fff; --k-ink:#8E1B4D; }
+.day-tag.kind-google{ box-shadow:inset 0 0 0 1px var(--candy); }
+
+.day-panel{ min-height:0; overflow:auto; padding:22px; border-radius:24px; background:var(--card); display:flex; flex-direction:column; gap:12px; }
+.day-panel > .btn{ position:sticky; bottom:0; margin-top:auto; flex:none; }
+#dayLabels{ margin:0; font-weight:700; color:var(--rose); } #dayLabels:empty{ display:none; }
+.event-row{ display:flex; align-items:flex-start; gap:10px; padding:10px 12px; margin-bottom:8px; border-radius:14px; background:var(--k-bg); color:var(--k-ink); }
+.event-row.kind-google{ box-shadow:inset 0 0 0 1px var(--candy); }
+.event-row > .icon{ margin-top:1px; opacity:.85; }
+.event-check{ flex:none; display:grid; place-items:center; width:24px; height:24px; padding:0; margin-top:1px; border:2px solid currentColor; border-radius:50%; background:none; color:inherit; position:relative; }
+.event-check::after{ content:''; position:absolute; inset:-10px; }
+.event-check .icon{ width:15px; height:15px; stroke-width:3; opacity:0; }
+.event-row.done .event-check .icon{ opacity:1; }
+.event-row.done strong{ text-decoration:line-through; }
+.event-body{ flex:1; min-width:0; display:grid; padding:0; border:0; background:none; color:inherit; text-align:left; overflow-wrap:anywhere; }
+.event-info{ display:flex; align-items:center; gap:6px; font-size:14px; } .event-info .icon{ width:16px; height:16px; }
+.event-note{ font-size:14px; white-space:pre-wrap; }
+.event-row :focus-visible{ outline-color:currentColor; }
+#eventKinds{ display:flex; flex-wrap:wrap; gap:8px; }
+.kind-option{ position:relative; display:flex; align-items:center; gap:6px; padding:8px 13px; border-radius:var(--r-pill); background:var(--k-bg); color:var(--k-ink); font-weight:600; font-size:14px; cursor:pointer; }
+.stack .kind-option input{ position:absolute; width:1px; height:1px; opacity:0; } .kind-option .icon{ width:18px; height:18px; }
+.kind-option:has(:checked){ box-shadow:0 0 0 2px var(--card), 0 0 0 4px var(--wine); }
+.kind-option:has(:focus-visible){ outline:2px solid var(--wine); outline-offset:6px; }
+
+@media (max-width:900px){
+  #screen-calendario.active{ display:block; overflow:auto; }
+  .cal-body{ display:block; }
+  .days-grid{ grid-auto-rows:minmax(58px, auto); }
+  .day-panel{ margin-top:18px; overflow:visible; }
+  .day-panel > .btn{ position:static; }
+}
+@media (max-width:600px){
+  .days-grid{ gap:3px; }
+  .day-cell{ padding:4px 3px; border-radius:11px; align-items:center; }
+  .day-cell.today .day-num{ align-self:center; }
+  .day-num .icon{ display:none; }
+  .day-tags{ display:flex; gap:3px; }
+  .day-tag{ width:8px; height:8px; padding:0; border-radius:50%; font-size:0; }
+  .day-tag.kind-pink{ background:#F285AC; } .day-tag.kind-salud{ background:#F08F86; } .day-tag.kind-green{ background:#C95FB0; }
+  .day-more{ display:none; }
+}

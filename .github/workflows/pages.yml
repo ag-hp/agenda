@@ -5,8 +5,12 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - 'local.html'
       - 'prueba-cuentas.html'
-      - 'portada.css'
+      - 'portada.html'
+      - 'css/**'
+      - 'js/**'
+      - 'tests/**'
       - 'icons/**'
       - 'manifest.webmanifest'
       - 'sw.js'
@@ -29,22 +33,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
-      - name: Preparar la portada de la agenda
+      - name: Probar que no se pierden datos
+        run: node --test
+      - name: Preparar los archivos de la agenda
         run: |
           mkdir -p _site
-          cp -R icons manifest.webmanifest portada.css sw.js _site/
-          cp index.html _site/local.html
-          cp prueba-cuentas.html _site/index.html
-          cat > _site/prueba-cuentas.html <<'HTML'
-          <!doctype html>
-          <html lang="es">
-          <meta charset="utf-8">
-          <title>Agenda</title>
-          <script>location.replace('./' + location.search + location.hash);</script>
-          <a href="./">Abrir la agenda</a>
-          </html>
-          HTML
-          cp _site/prueba-cuentas.html _site/portada.html
+          cp -R css js icons manifest.webmanifest sw.js index.html local.html prueba-cuentas.html portada.html _site/
+          sed -i "s/prefix + 'dev'/prefix + '${GITHUB_SHA::7}'/" _site/sw.js
+          grep -q "prefix + '${GITHUB_SHA::7}'" _site/sw.js
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
