@@ -7,7 +7,12 @@
 <meta name="theme-color" content="#FFE3EC">
 <title>Agenda 2026 · 2027</title>
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" href="./icons/agenda-192.png">
+<link rel="icon" href="./icons/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Agenda">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -105,6 +110,7 @@
       </svg> Continuar con Google</button>
       <button type="button" class="btn light" id="useLocal">Usar sin cuenta</button>
       <p class="hint">Sin cuenta, tus datos se guardan solo en este navegador.</p>
+      <button type="button" class="link" data-install>Crear acceso directo</button>
       <p id="accountStatus" role="status">Conectando…</p>
       <details id="accountAdmin"><summary>Acceso de administrador</summary>
         <button type="button" class="link" id="openAdmin">Iniciar sesión como administrador</button>
@@ -444,6 +450,7 @@
       <h2 id="accountDialogTitle">Cuenta</h2>
       <p><strong id="activeProfile"></strong><br><span id="accountSaveStatus"></span></p>
       <button type="button" class="btn" id="retryAccountSave" hidden>Reintentar guardado</button>
+      <button type="button" class="btn light" data-install>Crear acceso directo</button>
       <button type="button" class="btn light" id="exportData">Descargar una copia</button>
       <button type="button" class="btn light" id="importData">Importar una copia</button>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
@@ -453,6 +460,15 @@
       <p id="signOutError" role="alert"></p>
       <p class="app-version" id="appVersion"></p>
       <div class="row-end"><button type="button" class="btn" data-close>Cerrar</button></div>
+    </div>
+  </dialog>
+  <dialog id="installDialog" aria-labelledby="installTitle">
+    <div class="stack">
+      <h2 id="installTitle">Crear acceso directo</h2>
+      <p>La agenda se abrirá desde su icono, a pantalla completa y también sin conexión.</p>
+      <ol class="steps" id="installSteps"></ol>
+      <p class="notice" id="installData">En iPhone y iPad, el acceso directo guarda sus datos aparte de Safari. Entra con una cuenta para verlos en los dos sitios. Si usas la agenda sin cuenta, descarga antes una copia en <strong>Cuenta</strong> e impórtala desde el acceso directo.</p>
+      <div class="row-end"><button type="button" class="btn" data-close>Entendido</button></div>
     </div>
   </dialog>
   <dialog id="copiesDialog" aria-labelledby="copiesTitle">
@@ -486,6 +502,7 @@
 <script src="./js/books.js"></script>
 <script src="./js/home.js"></script>
 <script src="./js/account.js"></script>
+<script src="./js/install.js"></script>
 <script src="./js/start.js"></script>
 </body>
 </html>
