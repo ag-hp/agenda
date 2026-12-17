@@ -1,0 +1,114 @@
+/* Notes follows the layout, sizes and system typeface of Apple Notes, tinted in pink. */
+#screen-notas{
+  --n-bg:#FFF0F5; --n-side:#FFE6EE; --n-line:#F3D3DF; --n-sub:#8C6274; --n-sel:#FFC4D8; --tint:#D22F72;
+  font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif; color:#1E1418; font-weight:400;
+}
+#screen-notas.active{ display:grid; grid-template-columns:230px minmax(250px, 310px) minmax(0, 1fr); }
+#screen-notas.no-folders{ grid-template-columns:minmax(250px, 310px) minmax(0, 1fr); } .no-folders .n-folders{ display:none; }
+#screen-notas :is(h1, h2, h3){ font-family:inherit; color:inherit; letter-spacing:-.01em; }
+.n-folders, .n-list, .n-editor{ display:flex; flex-direction:column; min-width:0; min-height:0; }
+.n-folders{ background:var(--n-side); padding:14px 10px 8px; border-right:1px solid var(--n-line); }
+.n-list{ background:var(--n-bg); border-right:1px solid var(--n-line); }
+.n-editor{ position:relative; background:#FFFDFE; }
+#screen-notas .n-large{ font-size:24px; font-weight:700; padding:2px 10px 8px; }
+.n-bar{ position:relative; z-index:3; display:flex; align-items:center; gap:2px; min-height:52px; padding:4px 10px; flex:none; }
+.n-space{ flex:1; }
+.n-tool{ display:inline-flex; align-items:center; gap:8px; min-width:38px; min-height:38px; justify-content:center; padding:0 7px; border:0; border-radius:9px; background:none; color:var(--tint); font-size:15px; }
+.n-tool:hover:not(:disabled){ background:#ffdbe7; } .n-tool .icon{ width:23px; height:23px; }
+.n-tools{ display:flex; gap:2px; }
+.n-back, .n-done{ display:none; align-items:center; border:0; background:none; color:var(--tint); font-size:17px; padding:6px 4px; }
+.n-back .icon{ width:24px; height:24px; margin-right:-2px; }
+
+#folderList{ flex:1; overflow:auto; }
+.folder-row{ display:flex; align-items:center; gap:9px; width:100%; min-height:36px; padding:5px 10px; border:0; border-radius:9px; background:none; text-align:left; font-size:15px; }
+.folder-row > .icon:first-child{ color:var(--tint); width:21px; height:21px; } .folder-row > .icon:last-child{ display:none; color:#CFA3B4; width:16px; height:16px; }
+.folder-name{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.folder-count{ color:var(--n-sub); font-size:14px; }
+.folder-row:hover{ background:#ffd9e5; } .folder-row[aria-current="true"]{ background:var(--n-sel); font-weight:600; }
+
+.n-search{ display:flex; align-items:center; gap:6px; margin:0 12px 8px; padding:0 9px; border-radius:10px; background:#FBDCE6; color:var(--n-sub); flex:none; }
+.n-search .icon{ width:17px; height:17px; }
+#screen-notas .n-search input{ flex:1; min-height:36px; padding:0; border:0; background:none; font-size:16px; color:#1E1418; outline:none; }
+.n-search:focus-within{ box-shadow:0 0 0 2px var(--tint); } .n-search ::placeholder{ color:var(--n-sub); }
+#noteList{ flex:1; overflow:auto; padding:0 10px 10px; }
+#screen-notas #noteList h3{ margin:12px 8px 5px; font-size:14px; font-weight:700; color:var(--n-sub); }
+.note-row{ position:relative; display:flex; align-items:center; gap:10px; width:100%; padding:10px 12px; border:0; border-radius:10px; background:none; text-align:left; }
+.list .note-row + .note-row::before{ content:''; position:absolute; top:0; left:12px; right:12px; height:1px; background:var(--n-line); }
+.note-row[aria-current="true"]{ background:var(--n-sel); } .note-row:hover:not([aria-current="true"]){ background:#ffe2eb; }
+.note-text{ flex:1; min-width:0; display:grid; gap:1px; font-size:14px; }
+.note-text strong{ font-size:15px; font-weight:650; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.note-line{ display:flex; gap:8px; min-width:0; } .note-when{ flex:none; }
+.note-snippet{ color:var(--n-sub); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.note-folder{ display:flex; align-items:center; gap:4px; color:var(--n-sub); font-size:13px; } .note-folder .icon{ width:15px; height:15px; }
+.note-thumb{ width:46px; height:46px; flex:none; border-radius:7px; object-fit:cover; background:#fff; }
+.n-empty{ padding:60px 20px; text-align:center; color:var(--n-sub); font-size:17px; }
+.n-foot{ display:flex; align-items:center; justify-content:center; min-height:40px; border-top:1px solid var(--n-line); font-size:13px; color:var(--n-sub); } .n-foot .n-tool{ display:none; }
+
+.gallery .note-group{ display:grid; grid-template-columns:repeat(auto-fill, minmax(112px, 1fr)); gap:14px 12px; padding:4px; }
+.gallery .note-row{ flex-direction:column; padding:0; gap:7px; background:none !important; }
+.gallery .note-text{ width:100%; text-align:center; } .gallery :is(.note-snippet, .note-folder){ display:none; } .gallery .note-line{ justify-content:center; color:var(--n-sub); font-size:13px; }
+.note-page{ display:block; width:100%; aspect-ratio:1; overflow:hidden; border-radius:13px; background:#fff; box-shadow:0 0 0 1px var(--n-line), 0 2px 7px #7d164618; }
+.gallery [aria-current="true"] .note-page{ box-shadow:0 0 0 3px var(--tint); }
+.note-page > img{ width:100%; height:100%; object-fit:cover; }
+.note-mini{ display:block; width:250%; padding:22px; transform:scale(.4); transform-origin:0 0; pointer-events:none; }
+
+/* ---------- editor ---------- */
+#screen-notas:not(.has-note) .n-editor > :is(.n-bar, .n-paper){ display:none; }
+.n-none{ flex:1; display:grid; place-items:center; color:var(--n-sub); font-size:19px; } .has-note .n-none{ display:none; }
+.n-paper{ flex:1; overflow:auto; padding:4px clamp(18px, 5vw, 60px) 60px; display:flex; flex-direction:column; }
+.n-paper > *{ width:100%; max-width:760px; margin-inline:auto; }
+.n-date{ margin-block:0 12px; text-align:center; font-size:13px; color:var(--n-sub); }
+#noteBody{ outline:none; min-height:45vh; flex:1 0 auto; overflow-wrap:anywhere; caret-color:var(--tint); }
+:is(#noteBody, .note-mini){ font-size:17px; line-height:1.42; }
+#screen-notas :is(#noteBody, .note-mini) h1{ font-size:28px; font-weight:700; line-height:1.2; margin:0 0 6px; }
+#screen-notas :is(#noteBody, .note-mini) h2{ font-size:22px; font-weight:700; margin:14px 0 4px; }
+#screen-notas :is(#noteBody, .note-mini) h3{ font-size:18px; font-weight:650; margin:12px 0 3px; }
+:is(#noteBody, .note-mini) p{ margin:0 0 2px; min-height:1.42em; }
+#noteBody > h1:only-child:has(> br:only-child)::before{ content:'Título'; position:absolute; color:#D9B3C2; pointer-events:none; }
+:is(#noteBody, .note-mini) :is(ul, ol){ margin:4px 0; padding-left:28px; } :is(#noteBody, .note-mini) li{ margin:2px 0; } #noteBody li::marker{ color:var(--tint); }
+:is(#noteBody, .note-mini) pre{ margin:6px 0; padding:10px 14px; border-radius:10px; background:#FFEAF1; font:15px/1.45 ui-monospace, 'SF Mono', Menlo, monospace; white-space:pre-wrap; }
+:is(#noteBody, .note-mini) blockquote{ margin:6px 0; padding-left:14px; border-left:4px solid var(--candy); color:#6B4353; }
+:is(#noteBody, .note-mini) mark{ background:#FFC1D7; color:inherit; border-radius:3px; } #noteBody a{ color:var(--tint); }
+:is(#noteBody, .note-mini) .checklist{ list-style:none; padding-left:0; } .checklist .checklist{ padding-left:30px; }
+.checklist > li{ position:relative; padding-left:32px; min-height:26px; margin:5px 0; }
+.checklist > li::before{ content:''; position:absolute; left:1px; top:1px; width:22px; height:22px; border:1.6px solid #CF9DB1; border-radius:50%; cursor:pointer; }
+.checklist > li[data-done]{ color:var(--n-sub); }
+.checklist > li[data-done]::before{ border-color:var(--tint); background:var(--tint) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6.500 12.500 4 4 7.500-8.500'/%3E%3C/svg%3E"); }
+:is(#noteBody, .note-mini) img{ display:block; max-width:100%; border-radius:10px; margin:6px 0; }
+:is(#noteBody, .note-mini) table{ border-collapse:collapse; width:100%; margin:10px 0; table-layout:fixed; }
+:is(#noteBody, .note-mini) :is(td, th){ border:1px solid #E5BFCE; padding:8px 10px; vertical-align:top; text-align:left; }
+.table-tools{ position:sticky; bottom:8px; display:flex; flex-wrap:wrap; gap:6px; }
+.table-tools button{ padding:8px 13px; border:0; border-radius:10px; background:#FFDCE7; color:#8E1B4D; font-size:14px; font-weight:600; }
+#noteDrawing{ display:block; margin-top:14px; padding:0; border:1px solid var(--n-line); border-radius:14px; overflow:hidden; background:#fff; flex:none; }
+#noteDrawing canvas{ display:block; max-width:100%; margin:auto; }
+.format-panel{ position:absolute; z-index:5; top:100%; left:10px; width:min(400px, calc(100% - 20px)); padding:14px; border-radius:18px; background:#FFF8FBF7; box-shadow:0 14px 50px #7d16463d, 0 0 0 .5px #7d164626; }
+.format-styles{ display:flex; flex-wrap:wrap; align-items:center; gap:4px; margin-bottom:10px; }
+.format-panel button{ border:0; background:none; border-radius:9px; padding:7px 10px; min-height:40px; font-size:16px; }
+.format-panel [data-cmd="h1"]{ font-size:22px; font-weight:700; } .format-panel [data-cmd="h2"]{ font-size:18px; font-weight:700; } .format-panel [data-cmd="h3"]{ font-weight:650; } .format-panel [data-cmd="pre"]{ font-family:ui-monospace, Menlo, monospace; font-size:14px; }
+.format-row{ display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:2px; margin-top:8px; border-radius:11px; overflow:hidden; } .format-row button{ border-radius:0; background:#FFE3EC; }
+.format-panel [aria-pressed="true"]{ background:var(--tint); color:#fff; } .format-panel mark{ background:#FF9DBF; padding:0 5px; border-radius:3px; color:#43152A; }
+
+@media (max-width:1080px) and (min-width:760px){
+  #screen-notas.active{ grid-template-columns:270px minmax(0, 1fr); } .n-folders{ display:none; }
+  #screen-notas[data-pane="folders"] .n-folders{ display:flex; } #screen-notas[data-pane="folders"] .n-list{ display:none; }
+  .n-list .n-back{ display:flex; } #toggleFolders{ display:none; }
+}
+@media (max-width:759px){
+  #screen-notas.active{ display:block; background:var(--n-bg); }
+  #screen-notas > *{ display:none; height:100%; border:0; background:var(--n-bg); }
+  #screen-notas[data-pane="folders"] .n-folders, #screen-notas[data-pane="list"] .n-list, #screen-notas[data-pane="editor"] .n-editor{ display:flex; }
+  #screen-notas[data-pane="editor"]{ background:#FFFDFE; } #screen-notas .n-editor{ background:#FFFDFE; }
+  .only-wide{ display:none; } .n-back, .n-done{ display:flex; } .n-done{ font-weight:650; display:none; } .n-editor:has(#noteBody:focus) .n-done{ display:flex; }
+  #screen-notas .n-large{ font-size:34px; padding:0 18px 10px; }
+  .n-folders{ padding:34px 0 0; } #folderList{ padding:0 16px; }
+  .folder-group, .list .note-group{ border-radius:12px; overflow:hidden; background:#fff; }
+  .folder-row{ min-height:46px; padding:8px 14px; border-radius:0; font-size:17px; font-weight:400 !important; background:none !important; } .folder-row + .folder-row{ border-top:1px solid var(--n-line); } .folder-row > .icon:last-child{ display:block; }
+  #noteList{ padding:0 16px 10px; } #screen-notas #noteList h3{ font-size:20px; color:#1E1418; margin:16px 4px 8px; } .n-search{ margin:0 16px 6px; }
+  .note-row{ border-radius:0; padding:11px 16px; } .list .note-row[aria-current="true"]{ background:none; } .note-text{ font-size:15px; } .note-text strong{ font-size:17px; }
+  .n-folders footer{ padding:8px 12px; } .n-foot{ position:relative; min-height:52px; } .n-foot .n-tool{ display:inline-flex; position:absolute; right:12px; } .n-foot .icon{ width:27px; height:27px; }
+  .gallery .note-group{ grid-template-columns:repeat(auto-fill, minmax(96px, 1fr)); }
+  /* The format tools sit at the bottom, like the toolbar above the iPhone keyboard. */
+  .n-editor .n-bar{ position:static; } .n-tools{ position:absolute; z-index:4; left:0; right:0; bottom:0; justify-content:space-around; padding:6px 8px calc(6px + env(safe-area-inset-bottom)); background:#FFF3F7; border-top:1px solid var(--n-line); }
+  .format-panel{ top:auto; bottom:calc(58px + env(safe-area-inset-bottom)); } .n-paper{ padding:0 20px 90px; } .table-tools{ bottom:0; }
+}
+#noteBody:has(~ #noteDrawing:not([hidden])){ min-height:0; flex:none; }
