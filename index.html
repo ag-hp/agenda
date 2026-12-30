@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="description" content="Agenda personal con calendario, notas y biblioteca.">
-<meta name="theme-color" content="#FFE3EC">
+<meta name="theme-color" content="#D9A3C7">
 <title>Agenda 2026 · 2027</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icons/conejito-192.png">
@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Gabriela&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..700;1,9..144,500&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./css/app.css">
 <link rel="stylesheet" href="./css/calendar.css">
 <link rel="stylesheet" href="./css/notes.css">
@@ -81,11 +81,13 @@
 </svg>
 <div id="app">
   <nav class="rail" aria-label="Secciones">
+    <p class="rail-brand" aria-hidden="true">Agenda</p>
     <button type="button" data-go="inicio"><svg class="icon" aria-hidden="true"><use href="#i-home"></use></svg><span>Inicio</span></button>
     <button type="button" data-go="calendario"><svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg><span>Calendario</span></button>
     <button type="button" data-go="notas"><svg class="icon" aria-hidden="true"><use href="#i-note"></use></svg><span>Notas</span></button>
     <button type="button" data-go="libros"><svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg><span>Libros</span></button>
     <button type="button" data-account><svg class="icon" aria-hidden="true"><use href="#i-user"></use></svg><span>Cuenta</span></button>
+    <p class="rail-status" id="railStatus" aria-hidden="true"></p>
   </nav>
   <main id="screens">
 
@@ -120,18 +122,37 @@
 
   <section class="screen" id="screen-inicio" aria-labelledby="homeGreeting">
     <div class="home">
-      <button type="button" class="tear" id="tearOff" aria-label="Abrir el calendario en hoy"></button>
-      <div class="home-today">
+      <header class="home-top">
         <h1 id="homeGreeting" tabindex="-1">Hola</h1>
-        <form class="quick-add" id="quickAdd">
-          <input id="quickText" maxlength="240" required aria-label="Añadir algo para hoy" placeholder="Añade algo para hoy">
-          <button class="btn" type="submit">Añadir</button>
-        </form>
+        <div class="home-stats">
+          <div class="chips">
+            <button type="button" class="chip" id="chipToday" data-go="calendario"></button>
+            <button type="button" class="chip" id="chipBooks" data-go="libros"></button>
+          </div>
+          <button type="button" class="day-progress" id="dayProgress">
+            <span class="ring" id="dayRing"><span id="dayPercent">0%</span></span>
+            <span class="day-progress-text"><strong id="dayDone"></strong><span id="dayLeft"></span></span>
+          </button>
+        </div>
+      </header>
+      <button type="button" class="sky-clock" id="tearOff" aria-label="Abrir el calendario en hoy">
+        <span class="cloud cloud-a" aria-hidden="true"></span><span class="cloud cloud-b" aria-hidden="true"></span><span class="cloud cloud-c" aria-hidden="true"></span>
+        <time class="clock-time" id="clockTime"></time>
+        <span class="clock-date" id="clockDate"></span>
+      </button>
+      <section class="glass home-card home-today" aria-labelledby="homeTodayTitle">
+        <div class="home-card-head">
+          <h2 id="homeTodayTitle">Hoy</h2>
+          <form class="quick-add" id="quickAdd">
+            <input id="quickText" maxlength="240" required aria-label="Añadir algo para hoy" placeholder="Añade algo para hoy">
+            <button class="btn" type="submit">Añadir</button>
+          </form>
+        </div>
         <div id="homeToday"></div>
-      </div>
-      <section class="home-block" aria-labelledby="homeNextTitle"><h2 id="homeNextTitle">Próximos días</h2><div id="homeNext"></div></section>
-      <section class="home-block" aria-labelledby="homeNotesTitle"><h2 id="homeNotesTitle">Últimas notas</h2><div id="homeNotes"></div></section>
-      <section class="home-block home-reading" aria-labelledby="homeReadingTitle"><h2 id="homeReadingTitle">Estoy leyendo</h2><div id="homeReading"></div></section>
+      </section>
+      <section class="glass home-card" aria-labelledby="homeNextTitle"><h2 id="homeNextTitle">Próximos días</h2><div id="homeNext"></div></section>
+      <section class="glass home-card" aria-labelledby="homeNotesTitle"><h2 id="homeNotesTitle">Últimas notas</h2><div id="homeNotes"></div></section>
+      <section class="glass home-card home-reading" aria-labelledby="homeReadingTitle"><h2 id="homeReadingTitle">Estoy leyendo</h2><div id="homeReading"></div></section>
     </div>
   </section>
 

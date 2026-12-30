@@ -33,7 +33,7 @@ const APP_VERSION = '1.1.1';
 
 /* ---------- storage ---------- */
 // mode: 'none' (login screen), 'local' (this browser) or 'account' (synchronized).
-const session = {mode:'none', owner:null};
+const session = {mode:'none', owner:null, name:''};
 const {COLLECTIONS} = Sync;
 
 function loadData(key, fallback){

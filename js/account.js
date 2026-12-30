@@ -115,6 +115,7 @@
     $('#accountSaveStatus').textContent = text;
     $('#syncAnnouncement').textContent = state === 'failed' ? text : '';
     $('#retryAccountSave').hidden = state !== 'failed';
+    $('#railStatus').textContent = {local:'Solo en este navegador', saving:'Guardando…', saved:'Guardado', failed:'Sin conexión'}[state] ?? '';
   }
   window.syncCollection = (collection, value) => { sync.push(collection, value); return true; };
   $('#retryAccountSave').onclick = () => void sync?.flush();
@@ -141,6 +142,7 @@
     sync?.stop();
     sync = undefined;
     session.mode = 'none';
+    session.name = '';
     session.owner = null;
     $$('dialog[open]').forEach(item => item.close(''));
     setData();
@@ -167,6 +169,7 @@
   function enterLocal(){
     revision++;
     session.mode = 'local';
+    session.name = '';
     session.owner = null;
     storeLocal('mode', 'local');
     setData(Object.fromEntries(COLLECTIONS.map(key => [key, loadData(key, undefined)])));
@@ -190,6 +193,8 @@
     sync = engine;
     session.mode = 'account';
     session.owner = user.id;
+    // Only the first name, as in a greeting.
+    session.name = String(user.user_metadata?.full_name ?? user.user_metadata?.name ?? '').trim().split(/\s+/)[0].slice(0, 30);
     try {
       localStorage.removeItem('agenda.mode');
       if(legacy) localStorage.removeItem('agenda.' + pendingKey); // Already in the new journal.
