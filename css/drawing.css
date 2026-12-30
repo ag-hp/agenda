@@ -1,8 +1,8 @@
 /* Drawing editor: paper, tools and option panels. */
 .editor-toolbar{
   display:grid; grid-template-columns:auto 1fr; align-items:center; gap:10px;
-  padding:9px 14px; background:rgba(255,255,255,.75);
-  backdrop-filter:blur(10px); border-bottom:1px solid var(--border);
+  padding:9px 14px; background:var(--glass-strong);
+  -webkit-backdrop-filter:var(--frost); backdrop-filter:var(--frost); border-bottom:1px solid var(--glass-line);
 }
 .toolbar-undo{ display:flex; gap:6px; flex-shrink:0; }
 .toolbar-main{ display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px; row-gap:8px; }
@@ -127,7 +127,7 @@
   background:#fff; box-shadow:0 4px 14px rgba(76,36,57,.15); border:none; display:flex; align-items:center; justify-content:center; cursor:pointer;
 }
 
-#screen-editor{ background:#FFE3EC; }
+#screen-editor{ background:none; }
 .editor-body{ position:relative; display:flex; flex:1; min-height:0; flex-direction:column; }
 .editor-body > .note-workspace{ order:1; min-width:0; }
 .editor-toolbar{ align-items:start; flex-shrink:0; min-width:0; }
@@ -147,8 +147,8 @@
 .editor-body[data-dock="floating"] > .editor-toolbar{
   position:absolute; z-index:5; display:grid; grid-template-columns:minmax(0,1fr);
   width:min(270px, 100%); max-height:100%; overflow:auto; padding:8px;
-  background:var(--card); border:1px solid var(--border); border-radius:14px;
-  box-shadow:0 8px 26px rgba(76,36,57,.18);
+  background:var(--glass-strong); border:1px solid var(--glass-line); border-radius:18px;
+  box-shadow:0 8px 26px rgba(90,18,56,.18); -webkit-backdrop-filter:var(--frost); backdrop-filter:var(--frost);
 }
 .editor-toolbar .toolbar-grip{
   width:100%; min-height:32px; cursor:grab; touch-action:none;
@@ -175,19 +175,19 @@
 .editor-topbar .tool-btn, .editor-toolbar .tool-btn{ width:42px; min-height:44px; padding:0; flex-shrink:0; }
 .type-opt .tool-icon{ display:block; margin:auto; width:24px; height:24px; }
 .tool-btn:active{ transform:scale(.92); }
-.tool-btn.on{ color:#fff; background:var(--accent); border-color:var(--accent); }
+.tool-btn.on{ color:#fff; background:var(--plum); border-color:var(--plum); }
 
 #screen-editor.active{ display:flex; flex-direction:column; }
 .editor-topbar{ display:flex; align-items:center; gap:10px; padding:10px 16px; background:var(--card); border-bottom:1px solid var(--border); }
 .draw-title{ flex:1; font-size:22px; }
-.save-btn{ min-height:42px; padding:8px 22px; border:0; border-radius:var(--r-pill); background:var(--accent); color:#fff; font-weight:700; }
+.save-btn{ min-height:42px; padding:8px 22px; border:0; border-radius:var(--r-pill); background:var(--plum); color:#fff; font-weight:700; }
 .swatch-row{ display:flex; flex-wrap:wrap; gap:12px; margin-bottom:18px; }
 .swatch{ width:40px; height:40px; padding:0; border:3px solid #fff; border-radius:50%; box-shadow:0 0 0 1.5px var(--border); }
 .swatch.active{ box-shadow:0 0 0 2.5px var(--accent); }
 .text-box{ white-space:pre-wrap; }
 .btn-secondary{ min-height:44px; padding:9px 18px; border:1px solid var(--border); border-radius:var(--r-pill); background:#fff; color:var(--wine); font-weight:700; }
 .editor-topbar .tool-btn, .editor-toolbar .tool-btn{ border-color:transparent; background:none; color:var(--accent-dark); }
-.tool-btn.on, .editor-toolbar .tool-btn.on{ color:#fff; background:var(--accent); }
+.tool-btn.on, .editor-toolbar .tool-btn.on{ color:#fff; background:var(--plum); }
 .editor-toolbar .tool-btn:hover:not(.on){ background:var(--accent-tint); }
 .editor-toolbar{ background:var(--card); backdrop-filter:none; }
 .panel{ max-width:620px; margin-inline:auto; }

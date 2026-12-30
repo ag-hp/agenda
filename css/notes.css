@@ -1,15 +1,18 @@
 /* Notes follows the layout, sizes and system typeface of Apple Notes, tinted in pink. */
 #screen-notas{
-  --n-bg:#FFF0F5; --n-side:#FFE6EE; --n-line:#F3D3DF; --n-sub:#8C6274; --n-sel:#FFC4D8; --tint:#D22F72;
+  --n-bg:rgba(255, 244, 249, .55); --n-side:rgba(255, 238, 245, .42); --n-line:rgba(201, 44, 107, .13); --n-sub:#7E4762; --n-sel:rgba(255, 196, 216, .85); --tint:#B8205F;
   font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif; color:#1E1418; font-weight:400;
 }
-#screen-notas.active{ display:grid; grid-template-columns:230px minmax(250px, 310px) minmax(0, 1fr); }
+#screen-notas.active{ display:grid; grid-template-columns:230px minmax(250px, 310px) minmax(0, 1fr); gap:12px; padding:calc(14px + var(--sat)) 14px calc(14px + var(--sab)); }
 #screen-notas.no-folders{ grid-template-columns:minmax(250px, 310px) minmax(0, 1fr); } .no-folders .n-folders{ display:none; }
 #screen-notas :is(h1, h2, h3){ font-family:inherit; color:inherit; letter-spacing:-.01em; }
+#screen-notas .n-large{ font-family:var(--font-display); font-weight:600; color:var(--plum); }
+/* Each column is a pane of frosted glass over the sky. */
+#screen-notas:not(.x) > :is(.n-folders, .n-list, .n-editor){ border:1px solid var(--glass-line); border-radius:var(--r-card); overflow:hidden; box-shadow:var(--glass-shadow); -webkit-backdrop-filter:var(--frost); backdrop-filter:var(--frost); }
 .n-folders, .n-list, .n-editor{ display:flex; flex-direction:column; min-width:0; min-height:0; }
-.n-folders{ background:var(--n-side); padding:14px 10px calc(8px + var(--sab)); border-right:1px solid var(--n-line); }
-.n-list{ background:var(--n-bg); border-right:1px solid var(--n-line); }
-.n-editor{ position:relative; background:#FFFDFE; }
+.n-folders{ background:var(--n-side); padding:14px 10px 8px; }
+.n-list{ background:var(--n-bg); }
+.n-editor{ position:relative; background:rgba(255, 252, 254, .86); }
 #screen-notas .n-large{ font-size:24px; font-weight:700; padding:2px 10px 8px; }
 .n-bar{ position:relative; z-index:3; display:flex; align-items:center; gap:2px; min-height:52px; padding:4px 10px; flex:none; }
 .n-space{ flex:1; }
@@ -24,9 +27,9 @@
 .folder-row > .icon:first-child{ color:var(--tint); width:21px; height:21px; } .folder-row > .icon:last-child{ display:none; color:#CFA3B4; width:16px; height:16px; }
 .folder-name{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .folder-count{ color:var(--n-sub); font-size:14px; }
-.folder-row:hover{ background:#ffd9e5; } .folder-row[aria-current="true"]{ background:var(--n-sel); font-weight:600; }
+.folder-row:hover{ background:rgba(255, 255, 255, .55); } .folder-row[aria-current="true"]{ background:var(--n-sel); font-weight:600; }
 
-.n-search{ display:flex; align-items:center; gap:6px; margin:0 12px 8px; padding:0 9px; border-radius:10px; background:#FBDCE6; color:var(--n-sub); flex:none; }
+.n-search{ display:flex; align-items:center; gap:6px; margin:0 12px 8px; padding:0 9px; border-radius:10px; background:rgba(255, 255, 255, .6); color:var(--n-sub); flex:none; }
 .n-search .icon{ width:17px; height:17px; }
 #screen-notas .n-search input{ flex:1; min-height:36px; padding:0; border:0; background:none; font-size:16px; color:#1E1418; outline:none; }
 .n-search:focus-within{ box-shadow:0 0 0 2px var(--tint); } .n-search ::placeholder{ color:var(--n-sub); }
@@ -34,7 +37,7 @@
 #screen-notas #noteList h3{ margin:12px 8px 5px; font-size:14px; font-weight:700; color:var(--n-sub); }
 .note-row{ position:relative; display:flex; align-items:center; gap:10px; width:100%; padding:10px 12px; border:0; border-radius:10px; background:none; text-align:left; }
 .list .note-row + .note-row::before{ content:''; position:absolute; top:0; left:12px; right:12px; height:1px; background:var(--n-line); }
-.note-row[aria-current="true"]{ background:var(--n-sel); } .note-row:hover:not([aria-current="true"]){ background:#ffe2eb; }
+.note-row[aria-current="true"]{ background:var(--n-sel); } .note-row:hover:not([aria-current="true"]){ background:rgba(255, 255, 255, .55); }
 .note-text{ flex:1; min-width:0; display:grid; gap:1px; font-size:14px; }
 .note-text strong{ font-size:15px; font-weight:650; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .note-line{ display:flex; gap:8px; min-width:0; } .note-when{ flex:none; }
@@ -42,7 +45,7 @@
 .note-folder{ display:flex; align-items:center; gap:4px; color:var(--n-sub); font-size:13px; } .note-folder .icon{ width:15px; height:15px; }
 .note-thumb{ width:46px; height:46px; flex:none; border-radius:7px; object-fit:cover; background:#fff; }
 .n-empty{ padding:60px 20px; text-align:center; color:var(--n-sub); font-size:17px; }
-.n-foot{ display:flex; align-items:center; justify-content:center; min-height:calc(40px + var(--sab)); padding-bottom:var(--sab); border-top:1px solid var(--n-line); font-size:13px; color:var(--n-sub); } .n-foot .n-tool{ display:none; }
+.n-foot{ display:flex; align-items:center; justify-content:center; min-height:40px; border-top:1px solid var(--n-line); font-size:13px; color:var(--n-sub); } .n-foot .n-tool{ display:none; }
 
 .gallery .note-group{ display:grid; grid-template-columns:repeat(auto-fill, minmax(112px, 1fr)); gap:14px 12px; padding:4px; }
 .gallery .note-row{ flex-direction:column; padding:0; gap:7px; background:none !important; }
@@ -96,14 +99,15 @@
 @media (max-height:520px) and (min-width:760px){ #screen-notas .n-large{ font-size:20px; padding-bottom:4px; } #noteBody{ min-height:0; } }
 @media (min-width:1600px){ #screen-notas.active:not(.no-folders){ grid-template-columns:280px 380px minmax(0, 1fr); } .n-paper > *{ max-width:880px; } }
 @media (max-width:759px){
-  #screen-notas.active{ display:block; background:var(--n-bg); }
-  #screen-notas > *{ display:none; height:100%; border:0; background:var(--n-bg); }
+  #screen-notas.active{ display:block; padding:0; }
+  #screen-notas > *{ display:none; height:100%; border:0; background:none; }
+  #screen-notas:not(.x) > :is(.n-folders, .n-list, .n-editor){ border:0; border-radius:0; box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none; }
   #screen-notas[data-pane="folders"] .n-folders, #screen-notas[data-pane="list"] .n-list, #screen-notas[data-pane="editor"] .n-editor{ display:flex; }
-  #screen-notas[data-pane="editor"]{ background:#FFFDFE; } #screen-notas .n-editor{ background:#FFFDFE; }
+  #screen-notas[data-pane="editor"]{ background:#FFFCFE; } #screen-notas .n-editor{ background:#FFFCFE; }
   .only-wide{ display:none; } .n-back, .n-done{ display:flex; } .n-done{ font-weight:650; display:none; } .n-editor:has(#noteBody:focus) .n-done{ display:flex; }
   #screen-notas .n-large{ font-size:34px; padding:0 18px 10px; }
   .n-folders{ padding:34px 0 0; } #folderList{ padding:0 16px; }
-  .folder-group, .list .note-group{ border-radius:12px; overflow:hidden; background:#fff; }
+  .folder-group, .list .note-group{ border-radius:16px; overflow:hidden; background:rgba(255, 251, 253, .7); border:1px solid var(--glass-line); -webkit-backdrop-filter:var(--frost); backdrop-filter:var(--frost); }
   .folder-row{ min-height:46px; padding:8px 14px; border-radius:0; font-size:17px; font-weight:400 !important; background:none !important; } .folder-row + .folder-row{ border-top:1px solid var(--n-line); } .folder-row > .icon:last-child{ display:block; }
   #noteList{ padding:0 16px 10px; } #screen-notas #noteList h3{ font-size:20px; color:#1E1418; margin:16px 4px 8px; } .n-search{ margin:0 16px 6px; }
   .note-row{ border-radius:0; padding:11px 16px; } .list .note-row[aria-current="true"]{ background:none; } .note-text{ font-size:15px; } .note-text strong{ font-size:17px; }
@@ -111,7 +115,7 @@
   .gallery .note-group{ grid-template-columns:repeat(auto-fill, minmax(96px, 1fr)); }
   #noteBody :is(td, th){ padding:8px 6px; font-size:15px; hyphens:auto; -webkit-hyphens:auto; }
   /* The format tools sit at the bottom, like the toolbar above the iPhone keyboard. */
-  .n-editor .n-bar{ position:static; } .n-tools{ position:absolute; z-index:4; left:0; right:0; bottom:0; justify-content:space-around; padding:6px 8px calc(6px + var(--sab)); background:#FFF3F7; border-top:1px solid var(--n-line); }
+  .n-editor .n-bar{ position:static; } .n-tools{ position:absolute; z-index:4; left:0; right:0; bottom:0; justify-content:space-around; padding:6px 8px calc(6px + var(--sab)); background:rgba(255, 243, 248, .92); border-top:1px solid var(--n-line); -webkit-backdrop-filter:var(--frost); backdrop-filter:var(--frost); }
   .format-panel{ top:auto; bottom:calc(58px + var(--sab)); } .n-paper{ padding:0 20px 90px; } .table-tools{ bottom:0; }
 }
 #noteBody:has(~ #noteDrawing:not([hidden])){ min-height:0; flex:none; }

@@ -29,11 +29,11 @@ function iconButton(name, label, onclick, className = 'icon-btn'){
 function emit(name, detail){ document.dispatchEvent(new CustomEvent('agenda:' + name, {detail})); }
 function on(name, handler){ document.addEventListener('agenda:' + name, event => handler(event.detail)); }
 
-const APP_VERSION = '1.1.1';
+const APP_VERSION = '1.2.0';
 
 /* ---------- storage ---------- */
 // mode: 'none' (login screen), 'local' (this browser) or 'account' (synchronized).
-const session = {mode:'none', owner:null};
+const session = {mode:'none', owner:null, name:''};
 const {COLLECTIONS} = Sync;
 
 function loadData(key, fallback){

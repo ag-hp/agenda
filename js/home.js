@@ -9,15 +9,22 @@
   function renderHome(){
     if(currentScreen !== 'inicio') return;
     const date = new Date(), hour = date.getHours();
-    $('#homeGreeting').textContent = hour < 6 ? 'Buenas noches' : hour < 14 ? 'Buenos días' : hour < 21 ? 'Buenas tardes' : 'Buenas noches';
-    $('#tearOff').replaceChildren(
-      make('span', 'tear-month', MONTHS[date.getMonth()]),
-      make('span', 'tear-day', date.getDate()),
-      make('span', 'tear-week', WEEKDAYS[date.getDay()]),
-    );
+    const greeting = hour < 6 ? 'Buenas noches' : hour < 14 ? 'Buenos días' : hour < 21 ? 'Buenas tardes' : 'Buenas noches';
+    $('#homeGreeting').replaceChildren(...(session.name ? [greeting + ',', make('span', '', session.name)] : [greeting]));
+    paintClock();
     const today = calendarDate(date.getFullYear(), date.getMonth(), date.getDate());
     const special = [holidayName(today), specialDay(today)].filter(Boolean).map(text => make('p', 'home-special', text));
     listOrEmpty($('#homeToday'), [...special, ...dayRows(today)], 'Hoy no tienes nada apuntado.');
+
+    // How much of today is done, as in a to-do list.
+    const own = eventsOn(today), done = own.filter(item => isDone(item, today)).length, total = own.length;
+    const percent = total ? Math.round(done / total * 100) : 0, google = googleEventsOn(dayKey(today)).length, count = total + google;
+    $('#dayRing').style.setProperty('--p', percent);
+    $('#dayPercent').textContent = percent + '%';
+    $('#dayDone').textContent = total ? done + ' de ' + total + (total === 1 ? ' hecha' : ' hechas') : 'Día libre';
+    $('#dayLeft').textContent = !total ? 'Nada pendiente hoy.' : done === total ? '¡Todo hecho!' : (total - done === 1 ? 'Queda 1.' : 'Quedan ' + (total - done) + '.');
+    $('#dayProgress').setAttribute('aria-label', 'Hoy: ' + $('#dayDone').textContent + '. ' + $('#dayLeft').textContent + ' Abrir el calendario.');
+    $('#chipToday').textContent = count === 1 ? '1 evento hoy' : count + ' eventos hoy';
 
     const next = [];
     for(let step = 1; step <= 30 && next.length < 6; step++){
@@ -71,8 +78,31 @@
     }
     const read = booksReadThisYear();
     $('#homeReading').append(make('p', 'home-goal', 'Este año: ' + read + ' de ' + goal() + ' libros'));
+    $('#chipBooks').textContent = read + ' de ' + goal() + ' libros';
   }
-  $('#tearOff').onclick = () => openCalendarOn(new Date());
+  // The clock moves on its own, once a minute, only while the home page is on screen.
+  const timeFormat = new Intl.DateTimeFormat('es-ES', {hour:'2-digit', minute:'2-digit'});
+  function paintClock(){
+    const date = new Date();
+    const clock = $('#clockTime');
+    clock.textContent = timeFormat.format(date);
+    clock.dateTime = date.toISOString().slice(0, 16);
+    $('#clockDate').textContent = capitalize(WEEKDAYS[date.getDay()]) + ', ' + date.getDate() + ' de ' + MONTHS[date.getMonth()] + ' de ' + date.getFullYear();
+  }
+  let tick;
+  function schedule(){
+    clearTimeout(tick);
+    if(currentScreen !== 'inicio' || document.hidden) return;
+    tick = setTimeout(() => {
+      const before = $('#clockDate').textContent;
+      paintClock();
+      if($('#clockDate').textContent !== before) renderHome(); // A new day starts.
+      schedule();
+    }, 60000 - Date.now() % 60000 + 50);
+  }
+  on('screen', schedule);
+  document.addEventListener('visibilitychange', schedule);
+  $('#tearOff').onclick = $('#dayProgress').onclick = () => openCalendarOn(new Date());
   $('#quickAdd').onsubmit = event => {
     event.preventDefault();
     const field = $('#quickText'), text = field.value.trim();
