@@ -26,7 +26,7 @@ Agenda personal en rosa para organizar los días, tomar notas y llevar una bibli
 
 ## Qué puedes hacer
 
-- **Inicio.** La hoja del día, lo que viene en los próximos treinta días, las últimas notas y el libro que estás leyendo. Escribe «17:30 Dentista» para apuntar algo con su hora.
+- **Inicio.** La hora y la fecha de hoy en el centro, sobre un cielo rosa, con lo que llevas hecho hoy, lo que viene en los próximos treinta días, las últimas notas y el libro que estás leyendo. Escribe «17:30 Dentista» para apuntar algo con su hora.
 - **Calendario.** Eventos con hora, tipo, detalles y repetición. Puedes marcarlos como hechos, editarlos y ver los festivos nacionales de cualquier año. También muestra los eventos de Google Calendar.
 - **Notas.** Carpetas, notas fijadas, búsqueda, vista de lista o galería, títulos y formato, listas de comprobación, tablas, fotos y dibujo a mano con notas adhesivas. Lo que eliminas queda en la papelera hasta que tú la vacíes.
 - **Libros.** Una estantería con libros en 3D que puedes girar, estrellas, estado de lectura, página por la que vas, comentarios y un objetivo anual. Busca en varios catálogos a la vez, pregunta a la IA con tus palabras o añade un libro a mano.
