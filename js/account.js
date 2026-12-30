@@ -228,13 +228,28 @@
   $('#openAdmin').onclick = () => { selectMode('admin'); email.focus(); };
   $('#useLocal').onclick = enterLocal;
 
+  const unreachable = 'No se puede conectar con el servidor de cuentas. Comprueba la conexión o inténtalo más tarde.';
+  // Google sends errors back in the address; they are shown once and taken out of it.
+  function oauthError(){
+    const url = new URL(location.href), hash = new URLSearchParams(url.hash.slice(1));
+    const code = url.searchParams.get('error') ?? hash.get('error');
+    if(!code) return '';
+    for(const key of ['error', 'error_code', 'error_description']){ url.searchParams.delete(key); hash.delete(key); }
+    url.hash = hash.toString();
+    history.replaceState(history.state, '', url.pathname + url.search + url.hash);
+    return code === 'access_denied' ? 'Has cancelado el acceso con Google.' : 'Google no ha podido iniciar la sesión. Inténtalo de nuevo.';
+  }
+
   $('#googleAccount').onclick = async event => {
     const button = event.currentTarget;
     button.disabled = true;
     try {
       if(!client) throw new Error('offline');
-      const settings = await fetch(accountUrl + '/auth/v1/settings', {headers:{apikey:accountKey}});
-      if(!settings.ok) throw new Error('settings');
+      const settings = await fetch(accountUrl + '/auth/v1/settings', {headers:{apikey:accountKey}}).catch(() => null);
+      if(!settings?.ok){
+        message.textContent = unreachable;
+        return;
+      }
       if(!(await settings.json()).external?.google){
         message.textContent = 'El acceso con Google todavía no está activado.';
         return;
@@ -451,6 +466,7 @@
     leave();
     if(wantsLocal) enterLocal();
     let recovering = false;
+    const failed = oauthError();
     try {
       const {createClient} = await import('https://esm.sh/@supabase/supabase-js@2');
       client = createClient(accountUrl, accountKey);
@@ -463,9 +479,9 @@
         if(data.user && !recovering && session.mode === 'none') await enter(data.user);
         else if(error && !error.status && (await client.auth.getSession()).data.session) throw error;
       }
-      if(!recovering) message.textContent = '';
+      if(!recovering) message.textContent = failed;
     } catch {
-      message.textContent = 'No se pudo conectar con tu cuenta. Tus datos siguen guardados en ella: recarga la página cuando tengas conexión.';
+      message.textContent = failed || 'No se pudo conectar con tu cuenta. Tus datos siguen guardados en ella: recarga la página cuando tengas conexión.';
     } finally { submit.disabled = !client; }
   };
 })();

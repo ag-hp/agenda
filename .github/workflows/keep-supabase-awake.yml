@@ -1,0 +1,27 @@
+# Supabase pauses free projects after a week without use, and then nobody can sign in.
+# A small query every three days keeps the project active. Visitors without an account
+# may not read the table, so the database answers "permission denied" (42501): that
+# answer still comes from the database and counts as use.
+name: Mantener activa la base de datos
+
+on:
+  schedule:
+    - cron: '17 9 */3 * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Leer una fila de la agenda
+        env:
+          URL: https://bymtsaeszjjgbcnqsrib.supabase.co
+          KEY: sb_publishable_mFRGdOML0Xcja3VkvPCKGA_cZMEBNu_
+        run: |
+          status=$(curl -sS -o response.txt -w '%{http_code}' --retry 3 --retry-delay 20 \
+            "$URL/rest/v1/agenda_data?select=collection&limit=1" -H "apikey: $KEY")
+          echo "Respuesta $status"
+          head -c 300 response.txt; echo
+          test "$status" = 200 || grep -q '"42501"' response.txt
